@@ -22,6 +22,11 @@
             root.dataset.theme = dark ? 'dark' : 'light';
             if (localStorage.getItem('mashLang') === 'en') { root.lang = 'en'; root.dir = 'ltr'; }
         })();
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.deferredInstallPrompt = e;
+            if (window.updateInstallUI) window.updateInstallUI();
+        });
     </script>
 
     <link rel="preload" href="fonts/plex-arabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
@@ -400,6 +405,11 @@
         .choice strong { display: block; color: var(--text); font-weight: 600; }
         .choice span { font-size: 0.85rem; }
         .setting-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
+        .install-section[hidden] { display: none; }
+        .install-section .btn { min-height: 50px; font-size: 1rem; }
+        .steps { margin: 0; padding-inline-start: 1.25rem; color: var(--text); display: grid; gap: 0.6rem; }
+        .steps li { padding-inline-start: 0.25rem; }
+        .steps svg { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
         .field-label { display: block; margin-bottom: 0.4rem; color: var(--text); font-weight: 500; }
         input[type="datetime-local"] {
@@ -522,6 +532,15 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
             <h2 id="infoTitle" data-i18n="infoTitle"></h2>
             <div class="sheet-body">
+                <div class="install-section" id="installSection" hidden>
+                    <h3 data-i18n="installTitle"></h3>
+                    <button class="btn btn-primary" id="installBtn" type="button" onclick="installApp()">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+                        <span data-i18n="installBtn"></span>
+                    </button>
+                    <p class="setting-hint" data-i18n="installHint"></p>
+                </div>
+
                 <h3 id="langLabel">اللغة · Language</h3>
                 <div class="segmented compact" id="langSelector" data-value="1" role="group" aria-labelledby="langLabel">
                     <span class="segmented-thumb" aria-hidden="true"></span>
@@ -569,6 +588,24 @@
             </div>
             <div class="sheet-actions">
                 <button class="btn btn-secondary" type="button" onclick="closeSheet('infoSheet')" data-i18n="close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- تثبيت التطبيق على iPhone / iPad -->
+    <div class="sheet-overlay" id="iosInstallSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iosTitle">
+            <h2 id="iosTitle" data-i18n="iosTitle"></h2>
+            <div class="sheet-body">
+                <ol class="steps">
+                    <li><span data-i18n="iosStep1"></span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"></path><path d="M5 12v8h14v-8"></path></svg></li>
+                    <li data-i18n="iosStep2"></li>
+                    <li data-i18n="iosStep3"></li>
+                </ol>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-secondary" type="button" onclick="closeSheet('iosInstallSheet')" data-i18n="gotIt"></button>
             </div>
         </div>
     </div>
@@ -649,6 +686,15 @@
                 ruleHint: 'تُحسب المدة في الحالتين من أول مسح. اتبع قول من تثق بعلمه.',
                 evLegit: 'مشروعيته', evDuration: 'مدته', evPlace: 'موضعه',
                 srcBukhariMuslim: 'متفق عليه', srcMuslim: 'رواه مسلم', srcAbuDawud: 'رواه أبو داود',
+                installTitle: 'تثبيت التطبيق',
+                installBtn: 'تثبيت على الشاشة الرئيسية',
+                installHint: 'يفتح كتطبيق مستقل، ويعمل بدون إنترنت.',
+                iosTitle: 'التثبيت على iPhone وiPad',
+                iosStep1: 'اضغط زر المشاركة في شريط المتصفح',
+                iosStep2: 'اختر «إضافة إلى الشاشة الرئيسية».',
+                iosStep3: 'اضغط «إضافة» في أعلى الشاشة.',
+                gotIt: 'حسنًا',
+                saidInstalled: 'تم تثبيت التطبيق.',
                 aboutTitle: 'عن التطبيق',
                 about1: 'يعمل بدون إنترنت، ويحفظ بياناته على جهازك فقط. تُحسب المدة من أول مسح بعد الحدث، وإذا غيّرت حالتك أثناءها تُحسب المدة الجديدة من الوقت نفسه.',
                 about2: 'نسألكم الدعاء للمطوّر ولأهله بظهر الغيب.',
@@ -700,6 +746,15 @@
                 ruleHint: 'Either way, the period counts from the first wipe. Follow the scholars you trust.',
                 evLegit: 'Its legitimacy', evDuration: 'Its duration', evPlace: 'Where to wipe',
                 srcBukhariMuslim: 'Al-Bukhari and Muslim', srcMuslim: 'Muslim', srcAbuDawud: 'Abu Dawud',
+                installTitle: 'Install the app',
+                installBtn: 'Add to home screen',
+                installHint: 'Opens as its own app and works offline.',
+                iosTitle: 'Install on iPhone and iPad',
+                iosStep1: 'Tap the Share button in the browser bar',
+                iosStep2: 'Choose “Add to Home Screen”.',
+                iosStep3: 'Tap “Add” at the top of the screen.',
+                gotIt: 'Got it',
+                saidInstalled: 'App installed.',
                 aboutTitle: 'About',
                 about1: 'Works offline and keeps its data on your device only. The period counts from the first wipe after breaking wudu; if you change your status during it, the new period counts from that same moment.',
                 about2: 'Please remember the developer and his family in your prayers.',
@@ -1193,9 +1248,48 @@
             announce(t('saidCalendar'));
         }
 
+        // ---- Install ----------------------------------------------------------
+        // Hidden when running as the installed app. Otherwise shown when the
+        // browser offers its install prompt, or on iPhone/iPad (manual steps).
+        const isInstalled = () =>
+            matchMedia('(display-mode: standalone)').matches ||
+            matchMedia('(display-mode: fullscreen)').matches ||
+            matchMedia('(display-mode: minimal-ui)').matches ||
+            navigator.standalone === true;
+
+        const isIOS = () =>
+            /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        window.updateInstallUI = function () {
+            const show = !isInstalled() && !!(window.deferredInstallPrompt || isIOS());
+            $('installSection').hidden = !show;
+        };
+
+        async function installApp() {
+            const prompt = window.deferredInstallPrompt;
+            if (prompt) {
+                prompt.prompt();
+                await prompt.userChoice.catch(() => {});
+                window.deferredInstallPrompt = null; // a prompt can be used only once
+                updateInstallUI();
+            } else if (isIOS()) {
+                closeSheet('infoSheet', false);
+                openSheet('iosInstallSheet', $('infoBtn'));
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            window.deferredInstallPrompt = null;
+            updateInstallUI();
+            announce(t('saidInstalled'));
+        });
+        matchMedia('(display-mode: standalone)').addEventListener('change', updateInstallUI);
+
         // ---- Init -------------------------------------------------------------
         applyLang();
         render();
+        updateInstallUI();
 
         // Refresh at once when the app comes back to the foreground
         document.addEventListener('visibilitychange', () => {
