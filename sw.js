@@ -1,9 +1,19 @@
-const CACHE_NAME = 'mash-tracker-v5';
+const CACHE_NAME = 'mash-tracker-v8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.png'
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './fonts/plex-arabic-400-arabic.woff2',
+  './fonts/plex-arabic-400-latin.woff2',
+  './fonts/plex-arabic-500-arabic.woff2',
+  './fonts/plex-arabic-500-latin.woff2',
+  './fonts/plex-arabic-600-arabic.woff2',
+  './fonts/plex-arabic-600-latin.woff2',
+  './fonts/plex-arabic-700-arabic.woff2',
+  './fonts/plex-arabic-700-latin.woff2'
 ];
 
 self.addEventListener('install', (e) => {
