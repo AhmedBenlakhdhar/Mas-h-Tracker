@@ -426,10 +426,10 @@
             return currentMode === 'traveler' ? DURATION_TRAVELER : DURATION_RESIDENT;
         }
 
-        function setMode(mode) {
+        function setMode(mode, restoring = false) {
             // Prevent changing mode while timer is running, unless expired
             const isRunning = localStorage.getItem('mashEndTime');
-            if (isRunning && mode !== currentMode) {
+            if (isRunning && mode !== currentMode && !restoring) {
                 alert("يرجى إعادة تعيين المؤقت أولاً لتغيير الوضع.");
                 return;
             }
@@ -537,7 +537,7 @@
             const endTimeStr = localStorage.getItem('mashEndTime');
             const savedMode = localStorage.getItem('mashMode');
             
-            if (savedMode) setMode(savedMode);
+            if (savedMode) setMode(savedMode, true);
 
             // If no timer running
             if (!endTimeStr) {
@@ -588,20 +588,27 @@
         }
 
         function notifyUser(title, body) {
-            if (Notification.permission === "granted") {
-                new Notification(title, {
-                    body: body,
-                    icon: "icon.png",
-                    lang: "ar"
-                });
-            }
+            if (!('Notification' in window) || Notification.permission !== "granted") return;
+            const options = { body: body, icon: "icon.png", lang: "ar" };
+            // Android Chrome forbids `new Notification()`; go through the service worker when possible
+            try {
+                if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.ready
+                        .then(reg => reg.showNotification(title, options))
+                        .catch(() => {});
+                } else {
+                    new Notification(title, options);
+                }
+            } catch (e) { /* notifications unsupported in this context */ }
         }
 
         function startTimer(customStartTime = null) {
             // Hide the expiry alert when starting new
             document.getElementById('expiryAlert').style.display = 'none';
 
-            Notification.requestPermission();
+            if ('Notification' in window && Notification.permission === 'default') {
+                try { Notification.requestPermission(); } catch (e) {}
+            }
             const start = customStartTime || Date.now();
             const duration = getDuration();
             const endTime = start + duration;
