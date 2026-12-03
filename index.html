@@ -21,9 +21,20 @@
             var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
             root.dataset.theme = dark ? 'dark' : 'light';
             document.getElementById('themeColor').setAttribute('content', dark ? '#0F141C' : '#F5F6F8');
+            // Language: saved choice, else the browser's if supported, else English
             var l = localStorage.getItem('mashLang');
-            if (/^(en|fr|tr|id)$/.test(l)) { root.lang = l; root.dir = 'ltr'; }
-            else if (l === 'ur') root.lang = 'ur';
+            if (!/^(ar|en|fr|tr|ur|id)$/.test(l)) {
+                var prefs = navigator.languages || [navigator.language || ''];
+                l = 'en';
+                for (var i = 0; i < prefs.length; i++) {
+                    var c = String(prefs[i]).slice(0, 2).toLowerCase();
+                    if (c === 'in') c = 'id';
+                    if (/^(ar|en|fr|tr|ur|id)$/.test(c)) { l = c; break; }
+                }
+            }
+            window.mashInitialLang = l;
+            root.lang = l;
+            root.dir = (l === 'ar' || l === 'ur') ? 'rtl' : 'ltr';
         })();
         window.addEventListener('beforeinstallprompt', function (e) {
             e.preventDefault();
@@ -277,6 +288,7 @@
             margin-top: 0.75rem;
             padding-top: 0.75rem;
         }
+        [hidden] { display: none !important; }
         .details [hidden] { display: none !important; }
         .rows { margin: 0; display: grid; gap: 0.5rem; }
         .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
@@ -408,6 +420,8 @@
         .choice strong { display: block; color: var(--text); font-weight: 600; }
         .choice span { font-size: 0.85rem; }
         .setting-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
+        .intro-text { margin: 0 0 0.75rem; color: var(--text); line-height: 1.7; }
+        .intro-text:last-child { margin-bottom: 0; }
         .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
         .lang-btn {
             min-height: 48px;
@@ -677,6 +691,25 @@
         </div>
     </div>
 
+    <!-- أول فتح في المتصفح: تعريف قصير واقتراح التثبيت -->
+    <div class="sheet-overlay" id="introSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introBody">
+            <h2 id="introTitle" data-i18n="title"></h2>
+            <div class="sheet-body">
+                <p id="introBody" class="intro-text" data-i18n="introBody"></p>
+                <p class="intro-text" id="introInstall" hidden data-i18n="introInstall"></p>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-secondary" id="introLaterBtn" type="button" onclick="closeIntro()" hidden data-i18n="introLater"></button>
+                <button class="btn btn-primary" id="introInstallBtn" type="button" onclick="installApp()" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+                    <span data-i18n="introInstallBtn"></span>
+                </button>
+                <button class="btn btn-primary" id="introStartBtn" type="button" onclick="closeIntro()" data-i18n="welcomeStart"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- أول فتح للتطبيق المثبّت -->
     <div class="sheet-overlay" id="welcomeSheet">
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -792,6 +825,9 @@
                 welcomeStep4: 'اللغة ورأي الفقهاء في المسافر من زر الإعدادات أعلى الشاشة.',
                 enableNotif: 'تفعيل التنبيهات',
                 welcomeStart: 'ابدأ',
+                introBody: 'يحسب لك مدة المسح على الخفين من أول مسح: يوم وليلة للمقيم، وثلاثة أيام للمسافر، وينبّهك قبل انتهائها.',
+                introInstall: 'ثبّته على شاشتك الرئيسية ليفتح بلمسة واحدة كأي تطبيق، ويعمل بدون إنترنت.',
+                introInstallBtn: 'تثبيت التطبيق', introLater: 'ليس الآن',
                 aboutTitle: 'عن التطبيق',
                 about1: 'يعمل بدون إنترنت، ويحفظ بياناته على جهازك فقط. تُحسب المدة من أول مسح بعد الحدث، وإذا غيّرت حالتك أثناءها تُحسب المدة الجديدة من الوقت نفسه.',
                 about2: 'نسألكم الدعاء للمطوّر ولأهله بظهر الغيب.',
@@ -867,6 +903,9 @@
                 welcomeStep4: 'Language and the traveler ruling are in the settings button at the top.',
                 enableNotif: 'Enable notifications',
                 welcomeStart: 'Get started',
+                introBody: 'It tracks your wiping period over the khuffs from the first wipe: a day and a night for a resident, three days for a traveler, and alerts you before it ends.',
+                introInstall: 'Install it on your home screen: it opens in one tap like any app and works offline.',
+                introInstallBtn: 'Install the app', introLater: 'Not now',
                 aboutTitle: 'About',
                 about1: 'Works offline and keeps its data on your device only. The period counts from the first wipe after breaking wudu; if you change your status during it, the new period counts from that same moment.',
                 about2: 'Please remember the developer and his family in your prayers.',
@@ -942,6 +981,9 @@
                 welcomeStep4: 'La langue et la règle du voyageur se trouvent dans le bouton des réglages, en haut.',
                 enableNotif: 'Activer les notifications',
                 welcomeStart: 'Commencer',
+                introBody: 'Il calcule votre période de mash sur les khuffs à partir du premier mash : un jour et une nuit pour le résident, trois jours pour le voyageur, et vous prévient avant la fin.',
+                introInstall: 'Installez-le sur votre écran d’accueil : il s’ouvre d’un geste comme toute application et fonctionne hors ligne.',
+                introInstallBtn: 'Installer l’application', introLater: 'Plus tard',
                 aboutTitle: 'À propos',
                 about1: 'Fonctionne hors ligne et garde ses données uniquement sur votre appareil. La période compte à partir du premier mash après avoir perdu les ablutions ; si vous changez de situation pendant celle-ci, la nouvelle période compte à partir du même moment.',
                 about2: 'Merci de penser au développeur et à sa famille dans vos invocations.',
@@ -1017,6 +1059,9 @@
                 welcomeStep4: 'Dil ve yolcu hükmü, üstteki ayarlar düğmesindedir.',
                 enableNotif: 'Bildirimleri aç',
                 welcomeStart: 'Başla',
+                introBody: 'Mestler üzerine mesh sürenizi ilk meshten itibaren hesaplar: mukim için bir gün bir gece, yolcu için üç gün; süre bitmeden sizi uyarır.',
+                introInstall: 'Ana ekranınıza yükleyin: her uygulama gibi tek dokunuşla açılır ve çevrimdışı çalışır.',
+                introInstallBtn: 'Uygulamayı yükle', introLater: 'Şimdi değil',
                 aboutTitle: 'Hakkında',
                 about1: 'Çevrimdışı çalışır ve verilerini yalnızca cihazınızda tutar. Süre, abdest bozulduktan sonraki ilk meshten itibaren sayılır; süre içinde durumunuzu değiştirirseniz yeni süre de aynı andan itibaren sayılır.',
                 about2: 'Lütfen dualarınızda geliştiriciyi ve ailesini unutmayın.',
@@ -1092,6 +1137,9 @@
                 welcomeStep4: 'زبان اور مسافر کا حکم اوپر ترتیبات کے بٹن میں ہیں۔',
                 enableNotif: 'اطلاعات فعال کریں',
                 welcomeStart: 'شروع کریں',
+                introBody: 'یہ پہلے مسح سے موزوں پر مسح کی مدت کا حساب رکھتی ہے: مقیم کے لیے ایک دن اور ایک رات، مسافر کے لیے تین دن، اور مدت ختم ہونے سے پہلے آپ کو خبردار کرتی ہے۔',
+                introInstall: 'اسے اپنی ہوم اسکرین پر انسٹال کریں: یہ کسی بھی ایپ کی طرح ایک ٹچ سے کھلتی ہے اور انٹرنیٹ کے بغیر چلتی ہے۔',
+                introInstallBtn: 'ایپ انسٹال کریں', introLater: 'ابھی نہیں',
                 aboutTitle: 'ایپ کے بارے میں',
                 about1: 'یہ انٹرنیٹ کے بغیر چلتی ہے اور اپنا ڈیٹا صرف آپ کے آلے پر رکھتی ہے۔ مدت وضو ٹوٹنے کے بعد پہلے مسح سے شمار ہوتی ہے؛ اگر مدت کے دوران آپ کی حالت بدل جائے تو نئی مدت بھی اسی وقت سے شمار ہوتی ہے۔',
                 about2: 'براہِ کرم اپنی دعاؤں میں ڈویلپر اور اس کے گھر والوں کو یاد رکھیں۔',
@@ -1167,6 +1215,9 @@
                 welcomeStep4: 'Bahasa dan hukum musafir ada di tombol pengaturan di bagian atas.',
                 enableNotif: 'Aktifkan notifikasi',
                 welcomeStart: 'Mulai',
+                introBody: 'Aplikasi ini menghitung masa mengusap khuf Anda sejak usapan pertama: sehari semalam bagi mukim, tiga hari bagi musafir, dan mengingatkan Anda sebelum masanya habis.',
+                introInstall: 'Pasang di layar utama: terbuka dengan sekali ketuk seperti aplikasi lain dan berfungsi tanpa internet.',
+                introInstallBtn: 'Pasang aplikasi', introLater: 'Nanti saja',
                 aboutTitle: 'Tentang',
                 about1: 'Berfungsi tanpa internet dan menyimpan datanya hanya di perangkat Anda. Masa dihitung dari usapan pertama setelah wudu batal; jika status Anda berubah di tengahnya, masa baru dihitung dari waktu yang sama.',
                 about2: 'Mohon doakan pengembang dan keluarganya.',
@@ -1203,7 +1254,7 @@
             id: { locale: 'id-ID', comma: ',' }
         };
         const pickLang = (code) => (code && LANGS[code] ? code : 'ar');
-        let lang = pickLang(localStorage.getItem('mashLang'));
+        let lang = pickLang(localStorage.getItem('mashLang') || window.mashInitialLang);
         const t = (key) => STRINGS[lang][key] ?? STRINGS.en[key];
 
         // ---- State ----------------------------------------------------------
@@ -1419,7 +1470,7 @@
             if (id === 'infoSheet') { applyRuleUI(); showTab('settings'); }
             overlay.classList.add('open');
             document.body.style.overflow = 'hidden';
-            const target = overlay.querySelector('input[type="datetime-local"]') || overlay.querySelector('.sheet-actions .btn');
+            const target = overlay.querySelector('input[type="datetime-local"]') || overlay.querySelector('.sheet-actions .btn:not([hidden])');
             if (target) setTimeout(() => target.focus({ preventScroll: true }), 60);
         }
 
@@ -1435,6 +1486,7 @@
         function dismissSheet(id) {
             if (id === 'switchSheet') cancelSwitch();
             else if (id === 'welcomeSheet') closeWelcome();
+            else if (id === 'introSheet') closeIntro();
             else closeSheet(id);
         }
 
@@ -1709,6 +1761,11 @@
         window.updateInstallUI = function () {
             const show = !isInstalled() && !!(window.deferredInstallPrompt || isIOS());
             $('installSection').hidden = !show;
+            // Intro sheet: suggest installing only when it can be done
+            $('introInstall').hidden = !show;
+            $('introInstallBtn').hidden = !show;
+            $('introLaterBtn').hidden = !show;
+            $('introStartBtn').hidden = show;
         };
 
         async function installApp() {
@@ -1720,6 +1777,7 @@
                 updateInstallUI();
             } else if (isIOS()) {
                 closeSheet('infoSheet', false);
+                if ($('introSheet').classList.contains('open')) closeIntro(false);
                 openSheet('iosInstallSheet', $('infoBtn'));
             }
         }
@@ -1727,12 +1785,24 @@
         // In the browser tab right after installing: say where the app now is
         window.addEventListener('appinstalled', () => {
             window.deferredInstallPrompt = null;
+            localStorage.setItem('mashIntroSeen', '1');
             updateInstallUI();
             if (isInstalled()) return;
             document.querySelectorAll('.sheet-overlay.open').forEach(el => el.classList.remove('open'));
             openSheet('installedSheet', $('infoBtn'));
             announce(t('saidInstalled'));
         });
+
+        // First visit in the browser: what the app is, and a suggestion to install it
+        function maybeShowIntro() {
+            if (isInstalled() || localStorage.getItem('mashIntroSeen')) return;
+            openSheet('introSheet', $('startBtn'));
+        }
+
+        function closeIntro(restoreFocus = true) {
+            localStorage.setItem('mashIntroSeen', '1');
+            closeSheet('introSheet', restoreFocus);
+        }
 
         // First launch of the installed app: short tips, shown once
         function maybeShowWelcome() {
@@ -1759,6 +1829,7 @@
         applyLang();
         render();
         updateInstallUI();
+        maybeShowIntro();
         maybeShowWelcome();
 
         // Refresh at once when the app comes back to the foreground
