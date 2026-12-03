@@ -3,8 +3,8 @@
   "short_name": "المسح",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f3f4f6",
-  "theme_color": "#10b981",
+  "background_color": "#EEF1EF",
+  "theme_color": "#EEF1EF",
   "orientation": "portrait",
   "icons": [
     {

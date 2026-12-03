@@ -2,594 +2,775 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>مؤقت المسح</title>
-	
-	<link rel="icon" href="icon.png" type="image/png">
-	<link rel="shortcut icon" href="icon.png" type="image/png">
-	<link rel="apple-touch-icon" href="icon.png">
+    <meta name="description" content="مؤقت لمدة المسح على الخفين والجوارب للمقيم والمسافر، يعمل بدون إنترنت.">
 
-	<link rel="manifest" href="manifest.json">
-	<meta name="theme-color" content="#10b981">
-	
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
-	
+    <link rel="icon" href="icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#EEF1EF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0D1B20" media="(prefers-color-scheme: dark)">
+    <meta name="color-scheme" content="light dark">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --primary: #10b981;
-            --primary-dark: #059669;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --bg: #f3f4f6;
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
+            /* Marble, ink and water: the materials of a wudu space */
+            --marble: #EEF1EF;
+            --surface: #F8FAF9;
+            --ink: #0F2A33;
+            --muted: #56686C;
+            --line: #D3DCDA;
+            --water: #1F6F7A;
+            --water-soft: #DCEBEC;
+            --brass: #A87A2E;
+            --ember: #B23E2A;
+            --ember-soft: #F6E2DD;
+            --scrim: rgba(15, 42, 51, 0.45);
+
+            --font-ui: 'Readex Pro', system-ui, sans-serif;
+            --font-display: 'Reem Kufi', 'Readex Pro', serif;
+
+            --r-sm: 10px;
+            --r-lg: 22px;
+            --tap: 48px;
         }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --marble: #0D1B20;
+                --surface: #13262C;
+                --ink: #E4ECEA;
+                --muted: #93A7A8;
+                --line: #24404A;
+                --water: #5FB3BE;
+                --water-soft: #173840;
+                --brass: #D4A955;
+                --ember: #E8775F;
+                --ember-soft: #3A1E19;
+                --scrim: rgba(0, 0, 0, 0.6);
+            }
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html { -webkit-text-size-adjust: 100%; }
 
         body {
-            font-family: 'Tajawal', system-ui, sans-serif;
-            background-color: var(--bg);
-            color: var(--text-main);
             margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: var(--font-ui);
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--ink);
+            background: var(--marble);
+            overscroll-behavior-y: contain;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            justify-content: center;
+        }
+
+        button, input { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+
+        :focus-visible {
+            outline: 3px solid var(--water);
+            outline-offset: 3px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 420px;
+            padding:
+                calc(1rem + env(safe-area-inset-top))
+                calc(1.25rem + env(safe-area-inset-right))
+                calc(1.5rem + env(safe-area-inset-bottom))
+                calc(1.25rem + env(safe-area-inset-left));
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* ---------- Header ---------- */
+        .app-header {
             display: flex;
             align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 1rem;
-            box-sizing: border-box;
+            justify-content: space-between;
+            gap: 1rem;
         }
-		
-		body { overscroll-behavior-y: contain; }
-
-        body button {
-            font-family: inherit !important;
-        }
-
-        .app-container {
-            background: var(--card-bg);
-            width: 100%;
-            max-width: 380px;
-            padding: 1.5rem;
-            border-radius: 24px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-            text-align: center;
-            position: relative;
-        }
-
-        /* Header Icons */
-        .top-icons {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
+        .app-title {
+            margin: 0;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.75rem;
+            line-height: 1.2;
         }
         .icon-btn {
-            background: #f3f4f6;
+            width: var(--tap);
+            height: var(--tap);
             border: none;
-            width: 36px;
-            height: 36px;
             border-radius: 50%;
-            cursor: pointer;
-            color: var(--text-muted);
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
+            background: transparent;
+            color: var(--muted);
+            display: grid;
+            place-items: center;
         }
-        .icon-btn:hover { background: #e5e7eb; color: var(--text-main); }
-        
-        .icon-btn svg { width: 20px; height: 20px; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .icon-btn:hover { color: var(--ink); background: var(--water-soft); }
+        .icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-        h1 { margin: 0 0 0.5rem; font-size: 1.6rem; color: var(--primary-dark); }
-        
-        /* Mode Toggle */
+        /* ---------- Mode switch ---------- */
         .mode-toggle {
-            display: flex;
-            background: #f3f4f6;
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             padding: 4px;
-            border-radius: 12px;
-            margin-bottom: 1.5rem;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
         }
+        .mode-indicator {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            inset-inline-start: 4px;
+            width: calc(50% - 4px);
+            border-radius: 999px;
+            background: var(--ink);
+            transition: transform 0.28s cubic-bezier(.3,.7,.2,1);
+        }
+        .mode-toggle[data-mode="traveler"] .mode-indicator { transform: translateX(-100%); }
         .mode-btn {
-            flex: 1;
+            position: relative;
+            z-index: 1;
+            min-height: 44px;
             border: none;
+            border-radius: 999px;
             background: transparent;
-            padding: 8px;
-            border-radius: 8px;
-            cursor: pointer;
+            color: var(--muted);
             font-weight: 500;
-            color: var(--text-muted);
-            transition: 0.3s;
+            transition: color 0.2s;
         }
-        .mode-btn.active {
-            background: white;
-            color: var(--primary);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            font-weight: bold;
-        }
+        .mode-btn[aria-pressed="true"] { color: var(--marble); }
 
-        /* Timer Area */
-        .timer-box {
-            background: #f9fafb;
-            border: 2px solid var(--border);
-            border-radius: 16px;
-            padding: 1.5rem 1rem;
-            margin-bottom: 1rem;
+        /* ---------- Star dial ---------- */
+        .dial {
+            position: relative;
+            width: min(100%, 320px);
+            aspect-ratio: 1;
+            margin: 0.25rem auto 0;
         }
-        #timer {
-            font-size: 3.5rem;
-            font-weight: 700;
-            color: var(--text-main);
-            direction: ltr;
-            line-height: 1;
+        .dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
+        .dial-track { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+        .dial-progress {
+            fill: none;
+            stroke: var(--water);
+            stroke-width: 2.6;
+            stroke-linejoin: round;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.9s linear, stroke 0.4s;
         }
-        .timer-label { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; display: block; }
-        
-        .timer-note {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin-top: 0.5rem;
-            background: #eef2ff;
-            padding: 4px 8px;
-            border-radius: 4px;
-            display: inline-block;
-        }
+        .dial-progress.no-anim { transition: stroke 0.4s; }
+        .app[data-state="idle"] .dial-progress { stroke: var(--brass); }
+        .app[data-state="urgent"] .dial-progress { stroke: var(--ember); }
 
-        .end-time-display {
-            font-size: 0.9rem;
-            color: var(--primary-dark);
-            background: #d1fae5;
-            padding: 0.6rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-            display: none;
-            font-weight: bold;
-        }
-
-        /* Alert for expired timer */
-        .expiry-alert {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 1rem;
-            border-radius: 12px;
-            margin-bottom: 1rem;
-            border: 1px solid #fca5a5;
-            font-weight: bold;
-            font-size: 0.95rem;
-            display: none; /* Hidden by default */
-            animation: fadeIn 0.5s;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Buttons */
-        button.action-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 1rem;
-            font-size: 1.1rem;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-            margin-bottom: 0.8rem;
-            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
-            transition: transform 0.1s;
-        }
-        button.action-btn:active { transform: scale(0.98); }
-        
-        button.secondary-btn {
-            background: transparent;
-            color: var(--text-muted);
-            border: 2px solid var(--border);
-            padding: 0.8rem;
-            font-size: 0.9rem;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-        }
-
-        button#resetBtn {
-            background: var(--danger);
-            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.2);
-            display: none;
-            margin-bottom: 0;
-        }
-
-        /* Modals */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5);
+        .dial-readout {
+            position: absolute;
+            inset: 0;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            z-index: 1000;
-            opacity: 0;
+            text-align: center;
             pointer-events: none;
-            transition: opacity 0.3s;
-            backdrop-filter: blur(2px);
         }
-        .modal-overlay.open { opacity: 1; pointer-events: auto; }
-        
-        .modal {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 16px;
-            max-width: 90%;
-            width: 340px;
-            text-align: right;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-            max-height: 80vh; 
+        .dial-time {
+            direction: ltr;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
             display: flex;
-            flex-direction: column; 
+            align-items: baseline;
+        }
+        .dial-hm { font-size: clamp(2.8rem, 15vw, 3.6rem); font-weight: 500; letter-spacing: -0.02em; }
+        .dial-sec { font-size: 1.2rem; font-weight: 400; color: var(--muted); margin-left: 0.15rem; }
+        .dial-caption { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+        .dial-caption:empty { display: none; }
+        .app[data-state="urgent"] .dial-hm { color: var(--ember); }
+
+        /* ---------- Period times ---------- */
+        .period { margin: 0; text-align: center; color: var(--muted); }
+        .period[hidden] { display: none; }
+        .period span { color: var(--ink); font-weight: 500; }
+
+        /* ---------- Notices ---------- */
+        .notice {
+            margin: 0;
+            padding: 0.9rem 1rem;
+            border-radius: var(--r-sm);
+            background: var(--ember-soft);
+            color: var(--ember);
+            border-inline-start: 4px solid var(--ember);
+            line-height: 1.6;
+        }
+        .notice[hidden] { display: none; }
+        .notice strong { display: block; }
+
+        /* ---------- Actions ---------- */
+        .actions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: auto; }
+        .actions[hidden], #resetBtn[hidden] { display: none; }
+
+        .btn {
+            min-height: 56px;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--r-lg);
+            border: 1.5px solid transparent;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--water); color: #fff; }
+        .btn-primary:hover { filter: brightness(1.08); }
+        .btn-quiet { background: transparent; color: var(--ink); font-weight: 500; font-size: 0.95rem; min-height: var(--tap); }
+        .btn-quiet:hover { background: var(--water-soft); }
+        .btn-outline-danger { background: transparent; color: var(--ember); border-color: currentColor; }
+        .btn-outline-danger:hover { background: var(--ember-soft); }
+        .btn-danger { background: var(--ember); color: #fff; }
+        .btn-neutral { background: var(--water-soft); color: var(--ink); }
+
+        @media (prefers-color-scheme: dark) {
+            .btn-primary, .btn-danger { color: var(--marble); }
         }
 
-        .modal h2 { 
-            margin-top: 0; 
-            color: var(--primary-dark); 
-            font-size: 1.3rem; 
-            margin-bottom: 0.5rem; 
-            border-bottom: 1px solid #eee; 
-            padding-bottom: 0.5rem;
+        /* ---------- Sheets (modals) ---------- */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            background: var(--scrim);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s, visibility 0.25s;
+        }
+        .sheet-overlay.open { opacity: 1; visibility: visible; }
+        .sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 88vh;
+            max-height: 88dvh;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border-radius: var(--r-lg) var(--r-lg) 0 0;
+            padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+            transform: translateY(24px);
+            transition: transform 0.3s cubic-bezier(.3,.7,.2,1);
+        }
+        .sheet-overlay.open .sheet { transform: none; }
+        @media (min-width: 600px) {
+            .sheet-overlay { align-items: center; }
+            .sheet { border-radius: var(--r-lg); max-height: 80vh; }
+        }
+        .sheet h2 {
+            margin: 0 0 0.5rem;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 1.35rem;
+            line-height: 1.3;
             flex-shrink: 0;
         }
-        
-        .modal-scroll {
-            overflow-y: auto;
-            flex-grow: 1;
-            padding-left: 5px;
-        }
+        .sheet-body { overflow-y: auto; flex: 1; color: var(--muted); }
+        .sheet-body p { margin: 0 0 1rem; max-width: 60ch; }
+        .sheet-body strong { color: var(--ink); font-weight: 500; }
+        .sheet-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-shrink: 0; }
+        .sheet-actions .btn { flex: 1; min-height: 52px; font-size: 1rem; }
 
-        .modal p { color: var(--text-muted); line-height: 1.7; font-size: 0.95rem; margin-bottom: 1rem; }
-        
-        .hadith-box {
-            background: #f8fafc;
-            border-right: 3px solid var(--primary);
-            padding: 0.8rem;
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
-            color: #334155;
-            line-height: 1.8;
+        .evidence h3 {
+            margin: 1.25rem 0 0.4rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
         }
-        .hadith-source {
+        .evidence h3:first-child { margin-top: 0.25rem; }
+        .evidence blockquote {
+            margin: 0;
+            padding: 0.75rem 1rem;
+            border-inline-start: 3px solid var(--brass);
+            background: var(--marble);
+            border-radius: 0 var(--r-sm) var(--r-sm) 0;
+            color: var(--ink);
+            line-height: 2;
+            font-size: 0.95rem;
+        }
+        .evidence cite {
             display: block;
-            margin-top: 0.5rem;
+            margin-top: 0.4rem;
+            font-style: normal;
             font-size: 0.8rem;
-            color: #94a3b8;
-            font-weight: bold;
-        }
-        .section-title {
-            color: var(--primary-dark);
-            font-weight: bold;
-            margin-top: 1.2rem;
-            margin-bottom: 0.5rem;
-            display: block;
+            color: var(--muted);
         }
 
         input[type="datetime-local"] {
             width: 100%;
-            padding: 0.8rem;
-            border: 2px solid var(--border);
-            border-radius: 8px;
-            font-size: 1rem;
-            margin: 0.5rem 0 1.5rem;
-            box-sizing: border-box;
-            background: #f9fafb;
+            min-height: var(--tap);
+            padding: 0.6rem 0.8rem;
+            border: 1.5px solid var(--line);
+            border-radius: var(--r-sm);
+            background: var(--marble);
             direction: ltr;
+            text-align: right;
+            font-size: 1rem;
+        }
+        input[aria-invalid="true"] { border-color: var(--ember); }
+        .field-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
+        .field-error { margin: 0.5rem 0 0; color: var(--ember); font-size: 0.9rem; }
+        .field-error:empty { display: none; }
+
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
         }
 
-        .modal-actions { display: flex; gap: 0.5rem; margin-top: 1rem; flex-shrink: 0; }
-        .modal-fixed-btn { width: 100%; margin-top: 1rem; flex-shrink: 0; }
-
-        .btn-cancel { background: #f3f4f6; color: var(--text-main); border: none; flex: 1; padding: 0.8rem; border-radius: 8px; cursor: pointer; font-weight: bold;}
-        .btn-confirm { background: var(--primary); color: white; border: none; flex: 1; padding: 0.8rem; border-radius: 8px; cursor: pointer; font-weight: bold;}
-        .btn-danger { background: var(--danger); color: white; border: none; flex: 1; padding: 0.8rem; border-radius: 8px; cursor: pointer; font-weight: bold;}
-
-        .heart { color: #e11d48; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+        }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        <div class="top-icons">
-            <button class="icon-btn book-icon" onclick="toggleModal('evidenceModal', true)" title="أحكام المسح">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                </svg>
+    <main class="app" id="app" data-state="idle">
+        <header class="app-header">
+            <h1 class="app-title">مؤقت المسح</h1>
+            <button class="icon-btn" type="button" onclick="openSheet('evidenceModal', this)" aria-label="أحكام المسح وعن التطبيق">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
             </button>
-            <button class="icon-btn" onclick="toggleModal('aboutModal', true)" title="عن التطبيق">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
-            </button>
+        </header>
+
+        <div class="mode-toggle" id="modeSelector" data-mode="resident" role="group" aria-label="حالتك">
+            <span class="mode-indicator" aria-hidden="true"></span>
+            <button class="mode-btn" id="btnResident" type="button" aria-pressed="true" onclick="setMode('resident')">مقيم</button>
+            <button class="mode-btn" id="btnTraveler" type="button" aria-pressed="false" onclick="setMode('traveler')">مسافر</button>
         </div>
 
-        <h1>مؤقت المسح</h1>
-
-        <div class="mode-toggle" id="modeSelector">
-            <button class="mode-btn active" id="btnResident" onclick="setMode('resident')">مقيم</button>
-            <button class="mode-btn" id="btnTraveler" onclick="setMode('traveler')">مسافر</button>
-        </div>
-        
-        <div class="timer-box">
-            <div id="timer">00:00:00</div>
-            <span class="timer-label">الوقت المتبقي</span>
-            <div class="timer-note" id="durationNote">المدة: 24 ساعة (يوم وليلة)</div>
-            <div id="endTimeDisplay" class="end-time-display"></div>
-        </div>
-        
-        <!-- التنبيه بانتهاء المدة السابقة -->
-        <div id="expiryAlert" class="expiry-alert">
-            ⚠️ انتهت مدة المسح السابقة!<br>
-            يجب غسل الرجلين للوضوء الحالي.
-        </div>
-        
-        <div id="controls">
-            <button id="startBtn" class="action-btn" onclick="startTimer()">بدأتُ المسح الآن</button>
-            <button id="customTimeBtn" class="secondary-btn" onclick="openCustomTimeModal()">نسيت البدء؟ حدد الوقت يدوياً</button>
-        </div>
-        
-        <button id="resetBtn" class="action-btn" onclick="toggleModal('resetModal', true)">إعادة تعيين / غسل الرجلين</button>
-    </div>
-
-    <!-- نافذة أحكام المسح (الأدلة) -->
-    <div class="modal-overlay" id="evidenceModal">
-        <div class="modal">
-            <h2>أحكام وأدلة المسح</h2>
-            
-            <div class="modal-scroll">
-                <span class="section-title">١. مشروعيته</span>
-                <div class="hadith-box">
-                   عَنْ المُغِيرَةِ بْنِ شُعْبَةَ - رَضِيَ اللَّٰهُ عَنْهُ - ... فَصَبَبْتُ عَلَيْهِ، <strong>فَتَوَضَّأَ وُضُوءَهُ لِلصَّلَاةِ، وَمَسَحَ عَلَى خُفَّيْهِ، ثُمَّ صَلَّى</strong>.
-                    <span class="hadith-source">متفق عليه</span>
+        <section class="dial" aria-label="الوقت المتبقي">
+            <svg viewBox="-52 -52 104 104" aria-hidden="true">
+                <path id="dialTrack" class="dial-track"></path>
+                <path id="dialProgress" class="dial-progress" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="0"></path>
+            </svg>
+            <div class="dial-readout">
+                <div class="dial-time" id="timer" role="timer">
+                    <span class="dial-hm" id="timerHM">24:00</span><span class="dial-sec" id="timerSec">:00</span>
                 </div>
-
-                <span class="section-title">٢. مدة المسح</span>
-                <div class="hadith-box">
-                    ... فَقَالَ عَلي بْن أَبِي طَالِبٍ: <strong>جَعَلَ رَسُولُ اللَّٰهِ ﷺ ثَلاثَةَ أَيَّامٍ وَلَيَالِيهِنَّ لِلْمُسَافِرِ وَيَوْمًا وَلَيْلَةً لِلْمُقِيمِ.</strong>
-                    <span class="hadith-source">رواه مسلم</span>
-                </div>
-
-                <span class="section-title">٣. محل المسح</span>
-                <div class="hadith-box">
-                    ... <strong>وَقَدْ رَأَيْتُ رَسُولُ اللَّٰهِ ﷺ يَمْسَحُ عَلَى ظَاهِرِ خُفَّيْهِ.</strong>
-                    <span class="hadith-source">رواه أبو داود</span>
-                </div>
+                <div class="dial-caption" id="dialCaption"></div>
             </div>
+        </section>
 
-            <button class="btn-cancel modal-fixed-btn" onclick="toggleModal('evidenceModal', false)">إغلاق</button>
+        <p class="period" id="period" hidden>تنتهي <span id="endText"></span></p>
+
+        <p class="notice" id="expiryAlert" role="alert" hidden>
+            <strong>انتهت مدة المسح.</strong>
+            اغسل رجليك في وضوئك القادم، ثم ابدأ مدة جديدة بعد لبس الخفين.
+        </p>
+
+        <div class="actions" id="controls">
+            <button id="startBtn" class="btn btn-primary" type="button" onclick="startTimer()">بدأتُ المسح الآن</button>
+            <button id="customTimeBtn" class="btn btn-quiet" type="button" onclick="openCustomTimeModal(this)">مسحتُ في وقت سابق</button>
+        </div>
+
+        <div class="actions">
+            <button id="resetBtn" class="btn btn-outline-danger" type="button" onclick="openSheet('resetModal', this)" hidden>خلعتُ الخف أو غسلتُ رجليّ</button>
+        </div>
+
+        <p class="sr-only" id="liveStatus" aria-live="polite"></p>
+    </main>
+
+    <!-- أحكام المسح -->
+    <div class="sheet-overlay" id="evidenceModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="evidenceTitle">
+            <h2 id="evidenceTitle">أحكام المسح</h2>
+            <div class="sheet-body evidence">
+                <h3>مشروعيته</h3>
+                <blockquote>
+                    عَنْ المُغِيرَةِ بْنِ شُعْبَةَ - رَضِيَ اللَّٰهُ عَنْهُ - ... فَصَبَبْتُ عَلَيْهِ، <strong>فَتَوَضَّأَ وُضُوءَهُ لِلصَّلَاةِ، وَمَسَحَ عَلَى خُفَّيْهِ، ثُمَّ صَلَّى</strong>.
+                    <cite>متفق عليه</cite>
+                </blockquote>
+
+                <h3>مدته</h3>
+                <blockquote>
+                    ... فَقَالَ عَلي بْن أَبِي طَالِبٍ: <strong>جَعَلَ رَسُولُ اللَّٰهِ ﷺ ثَلاثَةَ أَيَّامٍ وَلَيَالِيهِنَّ لِلْمُسَافِرِ وَيَوْمًا وَلَيْلَةً لِلْمُقِيمِ.</strong>
+                    <cite>رواه مسلم</cite>
+                </blockquote>
+
+                <h3>موضعه</h3>
+                <blockquote>
+                    ... <strong>وَقَدْ رَأَيْتُ رَسُولُ اللَّٰهِ ﷺ يَمْسَحُ عَلَى ظَاهِرِ خُفَّيْهِ.</strong>
+                    <cite>رواه أبو داود</cite>
+                </blockquote>
+
+                <h3>عن التطبيق</h3>
+                <p>يعمل بدون إنترنت. تُحسب المدة من أول مسح، وإذا غيّرت حالتك أثناءها تُحسب المدة الجديدة من الوقت نفسه.</p>
+                <p>نسألكم الدعاء للمطوّر ولأهله بظهر الغيب.</p>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-neutral" type="button" onclick="closeSheet('evidenceModal')">إغلاق</button>
+            </div>
         </div>
     </div>
 
-    <!-- نافذة عن التطبيق -->
-    <div class="modal-overlay" id="aboutModal">
-        <div class="modal">
-            <h2>عن التطبيق</h2>
-            <div class="modal-scroll">
-                <p>تطبيق خفيف يعمل بدون إنترنت لمساعدة المسلمين على ضبط مدة المسح على الخفين بدقة.</p>
-                <p>نسألكم <strong>الدعاء للمطوّر</strong> ولأهله بظهر الغيب <span class="heart">❤</span>.</p>
+    <!-- إنهاء المدة -->
+    <div class="sheet-overlay" id="resetModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+            <h2 id="resetTitle">إنهاء مدة المسح</h2>
+            <div class="sheet-body">
+                <p>إذا خلعت الخف أو غسلت رجليك فقد انتهت هذه المدة. سيتوقف المؤقت، وتبدأ مدة جديدة عند أول مسح قادم.</p>
             </div>
-		    <button class="btn-confirm modal-fixed-btn" onclick="toggleModal('aboutModal', false)">إغلاق</button>
-        </div>
-    </div>
-
-    <!-- نافذة تأكيد إعادة التعيين -->
-    <div class="modal-overlay" id="resetModal">
-        <div class="modal">
-            <h2>إعادة التعيين</h2>
-            <div class="modal-scroll">
-                <p>هل قمت بخلع الجوارب أو غسل رجليك؟ سيتم إيقاف المؤقت الحالي.</p>
-            </div>
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="toggleModal('resetModal', false)">لا</button>
-                <button class="btn-danger" onclick="confirmReset()">نعم، أعد التعيين</button>
+            <div class="sheet-actions">
+                <button class="btn btn-neutral" type="button" onclick="closeSheet('resetModal')">رجوع</button>
+                <button class="btn btn-danger" type="button" onclick="confirmReset()">إنهاء المدة</button>
             </div>
         </div>
     </div>
 
-    <!-- نافذة الوقت المخصص -->
-    <div class="modal-overlay" id="customTimeModal">
-        <div class="modal">
-            <h2>تحديد وقت سابق</h2>
-            <div class="modal-scroll">
-                <p>اختر "أبكر وقت" تظن أنك مسحت فيه احتياطاً:</p>
-                <input type="datetime-local" id="manualTimeInput">
+    <!-- تغيير الحالة إلى مقيم بعد مضي يوم وليلة -->
+    <div class="sheet-overlay" id="switchModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="switchTitle">
+            <h2 id="switchTitle">التحويل إلى مقيم</h2>
+            <div class="sheet-body">
+                <p>مضى على أول مسح أكثر من يوم وليلة، وهي مدة المقيم. إذا حوّلت حالتك إلى مقيم تنتهي مدة المسح الآن، ويلزمك غسل الرجلين في الوضوء القادم.</p>
             </div>
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="toggleModal('customTimeModal', false)">إلغاء</button>
-                <button class="btn-confirm" onclick="setCustomTime()">ضبط</button>
+            <div class="sheet-actions">
+                <button class="btn btn-neutral" type="button" onclick="cancelSwitch()">البقاء مسافرًا</button>
+                <button class="btn btn-danger" type="button" onclick="confirmSwitch()">التحويل إلى مقيم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- وقت سابق -->
+    <div class="sheet-overlay" id="customTimeModal">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+            <h2 id="customTitle">متى مسحت أول مرة؟</h2>
+            <div class="sheet-body">
+                <input type="datetime-local" id="manualTimeInput" aria-labelledby="customTitle" aria-describedby="timeHint timeError">
+                <p class="field-hint" id="timeHint">إن لم تتذكر الوقت بدقة فاختر أبكر وقت محتمل، احتياطًا.</p>
+                <p class="field-error" id="timeError" role="alert"></p>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-neutral" type="button" onclick="closeSheet('customTimeModal')">إلغاء</button>
+                <button class="btn btn-primary" type="button" onclick="setCustomTime()">بدء المؤقت</button>
             </div>
         </div>
     </div>
 
     <script>
-        let interval;
+        let interval = null;
         let currentMode = 'resident'; // 'resident' or 'traveler'
-        
+        let pendingMode = null;       // mode awaiting confirmation (switch that ends the period)
+        let lastOpener = null;        // element to refocus when a sheet closes
+
         // المدد بالمللي ثانية
-        const DURATION_RESIDENT = 24 * 60 * 60 * 1000;
-        const DURATION_TRAVELER = 72 * 60 * 60 * 1000;
+        const HOUR = 60 * 60 * 1000;
+        const DURATION_RESIDENT = 24 * HOUR;
+        const DURATION_TRAVELER = 72 * HOUR;
         const TEN_MINUTES_MS = 10 * 60 * 1000;
 
-        function getDuration() {
-            return currentMode === 'traveler' ? DURATION_TRAVELER : DURATION_RESIDENT;
+        const $ = (id) => document.getElementById(id);
+
+        function getDuration(mode = currentMode) {
+            return mode === 'traveler' ? DURATION_TRAVELER : DURATION_RESIDENT;
         }
 
-        function setMode(mode, restoring = false) {
-            // Prevent changing mode while timer is running, unless expired
-            const isRunning = localStorage.getItem('mashEndTime');
-            if (isRunning && mode !== currentMode && !restoring) {
-                alert("يرجى إعادة تعيين المؤقت أولاً لتغيير الوضع.");
+        // ---- Star dial (khatam: two interlaced squares) -------------------
+        (function drawStar() {
+            const R = 48, r = R * Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8);
+            const pts = [];
+            for (let i = 0; i < 16; i++) {
+                // start at the top and run clockwise
+                const a = -Math.PI / 2 + i * Math.PI / 8;
+                const rad = i % 2 === 0 ? R : r;
+                pts.push((rad * Math.cos(a)).toFixed(2) + ' ' + (rad * Math.sin(a)).toFixed(2));
+            }
+            const d = 'M' + pts.join(' L') + ' Z';
+            $('dialTrack').setAttribute('d', d);
+            $('dialProgress').setAttribute('d', d);
+        })();
+
+        function setDial(fraction, animate = true) {
+            const p = $('dialProgress');
+            p.classList.toggle('no-anim', !animate);
+            // depletes counter-clockwise from the top
+            p.setAttribute('stroke-dashoffset', (-(1 - Math.max(0, Math.min(1, fraction))) * 100).toFixed(3));
+        }
+
+        // ---- Stored state -------------------------------------------------
+        // mashStartTime: when wiping started (source of truth)
+        // mashEndTime:   start + duration of the current mode
+        function getStartTime() {
+            const start = parseInt(localStorage.getItem('mashStartTime'), 10);
+            if (!isNaN(start)) return start;
+            // Older versions saved only the end time: derive the start from it
+            const end = parseInt(localStorage.getItem('mashEndTime'), 10);
+            if (isNaN(end)) return null;
+            const derived = end - getDuration(localStorage.getItem('mashMode') || 'resident');
+            localStorage.setItem('mashStartTime', derived);
+            return derived;
+        }
+
+        function getEndTime() {
+            const end = parseInt(localStorage.getItem('mashEndTime'), 10);
+            return isNaN(end) ? null : end;
+        }
+
+        function isRunning() {
+            return getEndTime() !== null;
+        }
+
+        function clearPeriod() {
+            localStorage.removeItem('mashStartTime');
+            localStorage.removeItem('mashEndTime');
+            localStorage.removeItem('mashWarningSent');
+        }
+
+        function announce(text) {
+            $('liveStatus').textContent = text;
+        }
+
+        // ---- Mode ---------------------------------------------------------
+        function applyModeUI(mode) {
+            $('modeSelector').dataset.mode = mode;
+            $('btnResident').setAttribute('aria-pressed', mode === 'resident');
+            $('btnTraveler').setAttribute('aria-pressed', mode === 'traveler');
+        }
+
+        function setMode(mode) {
+            if (mode === currentMode) return;
+
+            if (isRunning()) {
+                const newEnd = getStartTime() + getDuration(mode);
+                if (newEnd <= Date.now()) {
+                    // Traveler period already past 24h: becoming resident ends it
+                    pendingMode = mode;
+                    openSheet('switchModal', $('btnResident'));
+                    return;
+                }
+                switchRunningMode(mode, newEnd);
+                announce(mode === 'traveler' ? 'تم التحويل إلى مسافر. المدة ثلاثة أيام من أول مسح.' : 'تم التحويل إلى مقيم. المدة يوم وليلة من أول مسح.');
                 return;
             }
 
             currentMode = mode;
-            document.getElementById('btnResident').className = mode === 'resident' ? 'mode-btn active' : 'mode-btn';
-            document.getElementById('btnTraveler').className = mode === 'traveler' ? 'mode-btn active' : 'mode-btn';
-            
-            const noteText = mode === 'resident' 
-                ? "المدة: 24 ساعة (يوم وليلة)" 
-                : "المدة: 72 ساعة (ثلاثة أيام بلياليها)";
-            document.getElementById('durationNote').innerText = noteText;
+            localStorage.setItem('mashMode', mode);
+            applyModeUI(mode);
+            renderIdle();
+        }
 
-            // Update display immediately if not running
-            if (!isRunning) {
-                updateDisplay(getDuration());
+        function switchRunningMode(mode, newEnd) {
+            currentMode = mode;
+            localStorage.setItem('mashMode', mode);
+            localStorage.setItem('mashEndTime', newEnd);
+            // Re-arm the 10-minute warning if the new end is further away
+            if (newEnd - Date.now() > TEN_MINUTES_MS) localStorage.removeItem('mashWarningSent');
+            applyModeUI(mode);
+            checkTimer();
+        }
+
+        function confirmSwitch() {
+            const mode = pendingMode;
+            pendingMode = null;
+            closeSheet('switchModal', false);
+            if (!mode) return;
+            currentMode = mode;
+            localStorage.setItem('mashMode', mode);
+            applyModeUI(mode);
+            expireTimer();
+        }
+
+        function cancelSwitch() {
+            pendingMode = null;
+            closeSheet('switchModal');
+        }
+
+        // ---- Sheets -------------------------------------------------------
+        function openSheet(id, opener) {
+            lastOpener = opener || document.activeElement;
+            const overlay = $(id);
+            overlay.classList.add('open');
+            const focusTarget = overlay.querySelector('input, .sheet-actions .btn');
+            if (focusTarget) setTimeout(() => focusTarget.focus({ preventScroll: true }), 50);
+        }
+
+        function closeSheet(id, restoreFocus = true) {
+            $(id).classList.remove('open');
+            if (restoreFocus && lastOpener && document.body.contains(lastOpener) && lastOpener.offsetParent !== null) {
+                lastOpener.focus({ preventScroll: true });
             }
+            lastOpener = null;
         }
 
-        function toggleModal(id, show) {
-            const modal = document.getElementById(id);
-            if (show) modal.classList.add('open');
-            else modal.classList.remove('open');
+        function dismissSheet(id) {
+            if (id === 'switchModal') cancelSwitch();
+            else closeSheet(id);
         }
 
-        document.querySelectorAll('.modal-overlay').forEach(el => {
-            el.addEventListener('click', function(e) {
-                if (e.target === this) this.classList.remove('open');
+        document.querySelectorAll('.sheet-overlay').forEach(el => {
+            el.addEventListener('click', (e) => {
+                if (e.target === el) dismissSheet(el.id);
             });
         });
 
-        function openCustomTimeModal() {
+        document.addEventListener('keydown', (e) => {
+            const open = document.querySelector('.sheet-overlay.open');
+            if (!open) return;
+            if (e.key === 'Escape') { dismissSheet(open.id); return; }
+            if (e.key === 'Tab') {
+                // keep focus inside the open sheet
+                const items = [...open.querySelectorAll('button, input')].filter(x => !x.disabled);
+                if (!items.length) return;
+                const first = items[0], last = items[items.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                else if (!open.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+            }
+        });
+
+        function toLocalInputValue(date) {
+            const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+            return d.toISOString().slice(0, 16);
+        }
+
+        function openCustomTimeModal(opener) {
+            const input = $('manualTimeInput');
             const now = new Date();
-            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-            document.getElementById('manualTimeInput').value = now.toISOString().slice(0, 16);
-            toggleModal('customTimeModal', true);
+            input.value = toLocalInputValue(now);
+            input.max = input.value;
+            input.min = toLocalInputValue(new Date(now.getTime() - DURATION_TRAVELER));
+            input.removeAttribute('aria-invalid');
+            $('timeError').textContent = '';
+            openSheet('customTimeModal', opener);
         }
 
         function setCustomTime() {
-            const inputVal = document.getElementById('manualTimeInput').value;
-            if (!inputVal) return;
-            const selectedTime = new Date(inputVal).getTime();
-            if (selectedTime > Date.now()) {
-                alert("الوقت في المستقبل!");
-                return;
+            const input = $('manualTimeInput');
+            const showError = (msg) => {
+                input.setAttribute('aria-invalid', 'true');
+                $('timeError').textContent = msg;
+                input.focus();
+            };
+            if (!input.value) return showError('اختر التاريخ والوقت.');
+            const selectedTime = new Date(input.value).getTime();
+            if (isNaN(selectedTime)) return showError('اختر التاريخ والوقت.');
+            if (selectedTime > Date.now()) return showError('هذا الوقت لم يأتِ بعد. اختر وقتًا مضى.');
+            if (Date.now() - selectedTime >= getDuration()) {
+                return showError(currentMode === 'traveler'
+                    ? 'مضى على هذا الوقت أكثر من ثلاثة أيام، فقد انتهت المدة. اغسل رجليك في الوضوء القادم.'
+                    : 'مضى على هذا الوقت أكثر من يوم وليلة، فقد انتهت المدة. اغسل رجليك في الوضوء القادم.');
             }
-            toggleModal('customTimeModal', false);
+            closeSheet('customTimeModal', false);
             startTimer(selectedTime);
         }
 
-        function updateEndTimeDisplay(endTimeMs) {
-            const endDate = new Date(endTimeMs);
-            const options = { weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false };
-            const dateString = new Intl.DateTimeFormat('ar-u-nu-latn', options).format(endDate);
-            
-            const displayEl = document.getElementById('endTimeDisplay');
-            displayEl.style.display = 'block';
-            displayEl.innerHTML = `ينتهي: <span dir="ltr" style="display:inline-block">${dateString}</span>`;
+        // ---- Display ------------------------------------------------------
+        const timeFmt = new Intl.DateTimeFormat('ar-u-nu-latn', { weekday: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+
+        function formatMoment(ms) {
+            return timeFmt.format(new Date(ms));
         }
 
-		function updateDisplay(ms) {
-            const timerEl = document.getElementById('timer');
-            const labelEl = document.querySelector('.timer-label');
-            
-            // Ensure visual consistency
-            timerEl.classList.remove('time-up');
-            timerEl.style.direction = "ltr"; 
-            labelEl.innerText = "الوقت المتبقي";
-            
-            // Prevent negative numbers
+        function updateDisplay(ms, animate = true) {
             if (ms < 0) ms = 0;
-
-            const totalSeconds = Math.floor(ms / 1000);
+            const totalSeconds = Math.ceil(ms / 1000);
             const h = Math.floor(totalSeconds / 3600).toString().padStart(2, '0');
             const m = Math.floor((totalSeconds % 3600) / 60).toString().padStart(2, '0');
             const s = (totalSeconds % 60).toString().padStart(2, '0');
-            timerEl.innerText = `${h}:${m}:${s}`;
+            $('timerHM').textContent = `${h}:${m}`;
+            $('timerSec').textContent = `:${s}`;
+            $('timer').setAttribute('aria-label', `${+h} ساعة و${+m} دقيقة`);
+            setDial(ms / getDuration(), animate);
         }
 
-        // Logic to handle timer expiration
-        function expireTimer() {
+        function renderIdle() {
+            updateDisplay(getDuration(), false);
+            $('dialCaption').textContent = '';
+        }
+
+        function showIdleUI() {
             if (interval) clearInterval(interval);
             interval = null;
-
-            localStorage.removeItem('mashEndTime');
-            localStorage.removeItem('mashWarningSent');
-
-            // 1. Notify
-            notifyUser("انتهت مدة المسح", "يجب غسل الرجلين للوضوء الحالي.");
-
-            // 2. Reset Display to default duration
-            updateDisplay(getDuration());
-            document.getElementById('endTimeDisplay').style.display = 'none';
-
-            // 3. Show Controls again
-            document.getElementById('controls').style.display = 'block';
-            document.getElementById('modeSelector').style.display = 'flex';
-            document.getElementById('resetBtn').style.display = 'none';
-
-            // 4. Show Warning Alert
-            document.getElementById('expiryAlert').style.display = 'block';
+            $('app').dataset.state = 'idle';
+            renderIdle();
+            $('period').hidden = true;
+            $('controls').hidden = false;
+            $('resetBtn').hidden = true;
         }
 
-        function checkTimer() {
-            const endTimeStr = localStorage.getItem('mashEndTime');
-            const savedMode = localStorage.getItem('mashMode');
-            
-            if (savedMode) setMode(savedMode, true);
+        function showRunningUI(endTime) {
+            $('controls').hidden = true;
+            $('expiryAlert').hidden = true;
+            $('resetBtn').hidden = false;
+            $('period').hidden = false;
+            $('endText').textContent = formatMoment(endTime);
+            $('dialCaption').textContent = 'متبقٍ';
+        }
 
-            // If no timer running
-            if (!endTimeStr) {
-                updateDisplay(getDuration());
+        // ---- Timer --------------------------------------------------------
+        function expireTimer() {
+            clearPeriod();
+            notifyUser("انتهت مدة المسح", "اغسل رجليك في وضوئك القادم.");
+            showIdleUI();
+            $('expiryAlert').hidden = false;
+        }
+
+        function tick(animate = true) {
+            const endTime = getEndTime();
+            if (endTime === null) { showIdleUI(); return; }
+            const left = endTime - Date.now();
+            if (left <= 0) {
+                expireTimer();
+                return;
+            }
+            $('app').dataset.state = left <= TEN_MINUTES_MS ? 'urgent' : 'running';
+            updateDisplay(left, animate);
+            checkWarning(left);
+        }
+
+        // Render from stored state; safe to call any time
+        function checkTimer() {
+            const savedMode = localStorage.getItem('mashMode');
+            if (savedMode === 'resident' || savedMode === 'traveler') currentMode = savedMode;
+            applyModeUI(currentMode);
+
+            const endTime = getEndTime();
+            if (endTime === null) {
+                showIdleUI();
                 return;
             }
 
-            const endTime = parseInt(endTimeStr);
-            const now = Date.now();
-            const remaining = endTime - now;
-
-            // Setup UI for running timer
-            document.getElementById('controls').style.display = 'none';
-            document.getElementById('modeSelector').style.display = 'none';
-            document.getElementById('expiryAlert').style.display = 'none'; // Ensure warning is hidden if running
-            document.getElementById('resetBtn').style.display = 'block';
-
-            updateEndTimeDisplay(endTime);
-
-            if (remaining <= 0) {
-                expireTimer();
-            } else {
-                updateDisplay(remaining);
-                if (!interval) {
-                    interval = setInterval(() => {
-                        const currentNow = Date.now();
-                        const left = parseInt(endTimeStr) - currentNow;
-                        
-                        if (left <= 0) {
-                            expireTimer();
-                        } else {
-                            updateDisplay(left);
-                            checkWarning(left);
-                        }
-                    }, 1000);
-                }
-            }
+            getStartTime(); // migrates older saved data
+            showRunningUI(endTime);
+            tick(false);
+            if (isRunning() && !interval) interval = setInterval(tick, 1000);
         }
 
         function checkWarning(timeLeft) {
-            if (timeLeft <= TEN_MINUTES_MS && timeLeft > 0) {
-                const warningSent = localStorage.getItem('mashWarningSent');
-                if (!warningSent) {
-                    notifyUser("تنبيه: اقترب انتهاء الوقت", "بقي 10 دقائق فقط على انتهاء مدة المسح.");
-                    localStorage.setItem('mashWarningSent', 'true');
-                }
+            if (timeLeft <= TEN_MINUTES_MS && timeLeft > 0 && !localStorage.getItem('mashWarningSent')) {
+                notifyUser("اقتربت نهاية مدة المسح", "بقيت 10 دقائق على انتهاء المدة.");
+                localStorage.setItem('mashWarningSent', 'true');
             }
         }
 
         function notifyUser(title, body) {
             if (!('Notification' in window) || Notification.permission !== "granted") return;
-            const options = { body: body, icon: "icon.png", lang: "ar" };
+            const options = { body: body, icon: "icon.png", lang: "ar", dir: "rtl" };
             // Android Chrome forbids `new Notification()`; go through the service worker when possible
             try {
                 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -603,45 +784,42 @@
         }
 
         function startTimer(customStartTime = null) {
-            // Hide the expiry alert when starting new
-            document.getElementById('expiryAlert').style.display = 'none';
+            $('expiryAlert').hidden = true;
 
             if ('Notification' in window && Notification.permission === 'default') {
                 try { Notification.requestPermission(); } catch (e) {}
             }
             const start = customStartTime || Date.now();
-            const duration = getDuration();
-            const endTime = start + duration;
-            
-            localStorage.setItem('mashEndTime', endTime);
+            localStorage.setItem('mashStartTime', start);
+            localStorage.setItem('mashEndTime', start + getDuration());
             localStorage.setItem('mashMode', currentMode);
             localStorage.removeItem('mashWarningSent');
-            
+
             checkTimer();
+            announce('بدأ المؤقت.');
+            $('resetBtn').focus({ preventScroll: true });
         }
 
         function confirmReset() {
-            localStorage.removeItem('mashEndTime');
-            localStorage.removeItem('mashWarningSent');
-            
-            if (interval) clearInterval(interval);
-            interval = null;
-            
-            updateDisplay(getDuration());
-            document.getElementById('endTimeDisplay').style.display = 'none';
-            
-            document.getElementById('controls').style.display = 'block';
-            document.getElementById('modeSelector').style.display = 'flex';
-            document.getElementById('resetBtn').style.display = 'none';
-            
-            // Also hide expiry alert if user manually resets
-            document.getElementById('expiryAlert').style.display = 'none';
-            
-            toggleModal('resetModal', false);
+            clearPeriod();
+            closeSheet('resetModal', false);
+            showIdleUI();
+            $('expiryAlert').hidden = true;
+            announce('انتهت المدة وتوقف المؤقت.');
+            $('startBtn').focus({ preventScroll: true });
         }
 
         // Init
         checkTimer();
+
+        // Refresh at once when the app comes back to the foreground
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkTimer();
+        });
+        // Keep several open tabs in sync
+        window.addEventListener('storage', (e) => {
+            if (e.key && e.key.startsWith('mash')) checkTimer();
+        });
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js');
