@@ -422,6 +422,7 @@
         .setting-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
         .intro-text { margin: 0 0 0.75rem; color: var(--text); line-height: 1.7; }
         .intro-text:last-child { margin-bottom: 0; }
+        .intro-hint { padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); background: var(--bg); font-size: 0.9rem; }
         .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
         .lang-btn {
             min-height: 48px;
@@ -708,6 +709,7 @@
                 </div>
                 <p id="introBody" class="intro-text" data-i18n="introBody"></p>
                 <p class="intro-text" id="introInstall" hidden data-i18n="introInstall"></p>
+                <p class="intro-text intro-hint" id="introManual" hidden></p>
             </div>
             <div class="sheet-actions">
                 <button class="btn btn-secondary" id="introLaterBtn" type="button" onclick="closeIntro()" hidden data-i18n="introLater"></button>
@@ -838,6 +840,9 @@
                 introBody: 'يحسب لك مدة المسح على الخفين من أول مسح: يوم وليلة للمقيم، وثلاثة أيام للمسافر، وينبّهك قبل انتهائها.',
                 introInstall: 'ثبّته على شاشتك الرئيسية ليفتح بلمسة واحدة كأي تطبيق، ويعمل بدون إنترنت.',
                 introInstallBtn: 'تثبيت التطبيق', introLater: 'ليس الآن',
+                introManualMenu: 'لتثبيته: افتح قائمة المتصفح (⋮ أو ⋯) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+                introManualFirefox: 'فايرفوكس على الحاسوب لا يثبّت التطبيقات. افتح هذه الصفحة في Chrome أو Edge لتثبيته.',
+                introManualMacSafari: 'لتثبيته في Safari: من قائمة «ملف» اختر «إضافة إلى Dock».',
                 aboutTitle: 'عن التطبيق',
                 about1: 'يعمل بدون إنترنت، ويحفظ بياناته على جهازك فقط. تُحسب المدة من أول مسح بعد الحدث، وإذا غيّرت حالتك أثناءها تُحسب المدة الجديدة من الوقت نفسه.',
                 about2: 'نسألكم الدعاء للمطوّر ولأهله بظهر الغيب.',
@@ -916,6 +921,9 @@
                 introBody: 'It tracks your wiping period over the khuffs from the first wipe: a day and a night for a resident, three days for a traveler, and alerts you before it ends.',
                 introInstall: 'Install it on your home screen: it opens in one tap like any app and works offline.',
                 introInstallBtn: 'Install the app', introLater: 'Not now',
+                introManualMenu: 'To install it, open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.',
+                introManualFirefox: 'Firefox on computers can’t install apps. Open this page in Chrome or Edge to install it.',
+                introManualMacSafari: 'To install it in Safari, choose File › Add to Dock.',
                 aboutTitle: 'About',
                 about1: 'Works offline and keeps its data on your device only. The period counts from the first wipe after breaking wudu; if you change your status during it, the new period counts from that same moment.',
                 about2: 'Please remember the developer and his family in your prayers.',
@@ -994,6 +1002,9 @@
                 introBody: 'Il calcule votre période de mash sur les khuffs à partir du premier mash : un jour et une nuit pour le résident, trois jours pour le voyageur, et vous prévient avant la fin.',
                 introInstall: 'Installez-le sur votre écran d’accueil : il s’ouvre d’un geste comme toute application et fonctionne hors ligne.',
                 introInstallBtn: 'Installer l’application', introLater: 'Plus tard',
+                introManualMenu: 'Pour l’installer, ouvrez le menu du navigateur (⋮ ou ⋯) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+                introManualFirefox: 'Firefox sur ordinateur ne peut pas installer d’applications. Ouvrez cette page dans Chrome ou Edge pour l’installer.',
+                introManualMacSafari: 'Pour l’installer dans Safari, choisissez Fichier › Ajouter au Dock.',
                 aboutTitle: 'À propos',
                 about1: 'Fonctionne hors ligne et garde ses données uniquement sur votre appareil. La période compte à partir du premier mash après avoir perdu les ablutions ; si vous changez de situation pendant celle-ci, la nouvelle période compte à partir du même moment.',
                 about2: 'Merci de penser au développeur et à sa famille dans vos invocations.',
@@ -1072,6 +1083,9 @@
                 introBody: 'Mestler üzerine mesh sürenizi ilk meshten itibaren hesaplar: mukim için bir gün bir gece, yolcu için üç gün; süre bitmeden sizi uyarır.',
                 introInstall: 'Ana ekranınıza yükleyin: her uygulama gibi tek dokunuşla açılır ve çevrimdışı çalışır.',
                 introInstallBtn: 'Uygulamayı yükle', introLater: 'Şimdi değil',
+                introManualMenu: 'Yüklemek için tarayıcı menüsünü (⋮ veya ⋯) açın ve “Uygulamayı yükle” veya “Ana ekrana ekle”yi seçin.',
+                introManualFirefox: 'Bilgisayardaki Firefox uygulama yükleyemez. Yüklemek için bu sayfayı Chrome veya Edge’de açın.',
+                introManualMacSafari: 'Safari’de yüklemek için Dosya › Dock’a Ekle’yi seçin.',
                 aboutTitle: 'Hakkında',
                 about1: 'Çevrimdışı çalışır ve verilerini yalnızca cihazınızda tutar. Süre, abdest bozulduktan sonraki ilk meshten itibaren sayılır; süre içinde durumunuzu değiştirirseniz yeni süre de aynı andan itibaren sayılır.',
                 about2: 'Lütfen dualarınızda geliştiriciyi ve ailesini unutmayın.',
@@ -1150,6 +1164,9 @@
                 introBody: 'یہ پہلے مسح سے موزوں پر مسح کی مدت کا حساب رکھتی ہے: مقیم کے لیے ایک دن اور ایک رات، مسافر کے لیے تین دن، اور مدت ختم ہونے سے پہلے آپ کو خبردار کرتی ہے۔',
                 introInstall: 'اسے اپنی ہوم اسکرین پر انسٹال کریں: یہ کسی بھی ایپ کی طرح ایک ٹچ سے کھلتی ہے اور انٹرنیٹ کے بغیر چلتی ہے۔',
                 introInstallBtn: 'ایپ انسٹال کریں', introLater: 'ابھی نہیں',
+                introManualMenu: 'انسٹال کرنے کے لیے براؤزر کا مینو (⋮ یا ⋯) کھولیں اور «Install app» یا «Add to Home screen» منتخب کریں۔',
+                introManualFirefox: 'کمپیوٹر پر Firefox ایپس انسٹال نہیں کر سکتا۔ انسٹال کرنے کے لیے یہ صفحہ Chrome یا Edge میں کھولیں۔',
+                introManualMacSafari: 'Safari میں انسٹال کرنے کے لیے File › Add to Dock منتخب کریں۔',
                 aboutTitle: 'ایپ کے بارے میں',
                 about1: 'یہ انٹرنیٹ کے بغیر چلتی ہے اور اپنا ڈیٹا صرف آپ کے آلے پر رکھتی ہے۔ مدت وضو ٹوٹنے کے بعد پہلے مسح سے شمار ہوتی ہے؛ اگر مدت کے دوران آپ کی حالت بدل جائے تو نئی مدت بھی اسی وقت سے شمار ہوتی ہے۔',
                 about2: 'براہِ کرم اپنی دعاؤں میں ڈویلپر اور اس کے گھر والوں کو یاد رکھیں۔',
@@ -1228,6 +1245,9 @@
                 introBody: 'Aplikasi ini menghitung masa mengusap khuf Anda sejak usapan pertama: sehari semalam bagi mukim, tiga hari bagi musafir, dan mengingatkan Anda sebelum masanya habis.',
                 introInstall: 'Pasang di layar utama: terbuka dengan sekali ketuk seperti aplikasi lain dan berfungsi tanpa internet.',
                 introInstallBtn: 'Pasang aplikasi', introLater: 'Nanti saja',
+                introManualMenu: 'Untuk memasangnya, buka menu browser (⋮ atau ⋯) lalu pilih “Instal aplikasi” atau “Tambahkan ke Layar utama”.',
+                introManualFirefox: 'Firefox di komputer tidak dapat memasang aplikasi. Buka halaman ini di Chrome atau Edge untuk memasangnya.',
+                introManualMacSafari: 'Untuk memasangnya di Safari, pilih File › Tambahkan ke Dock.',
                 aboutTitle: 'Tentang',
                 about1: 'Berfungsi tanpa internet dan menyimpan datanya hanya di perangkat Anda. Masa dihitung dari usapan pertama setelah wudu batal; jika status Anda berubah di tengahnya, masa baru dihitung dari waktu yang sama.',
                 about2: 'Mohon doakan pengembang dan keluarganya.',
@@ -1771,12 +1791,28 @@
         window.updateInstallUI = function () {
             const show = !isInstalled() && !!(window.deferredInstallPrompt || isIOS());
             $('installSection').hidden = !show;
-            // Intro sheet: suggest installing only when it can be done
-            $('introInstall').hidden = !show;
+            // Intro sheet: an install button where the app can install itself,
+            // otherwise how to install it by hand in this browser
+            const manual = !isInstalled() && !show;
+            $('introInstall').hidden = isInstalled();
             $('introInstallBtn').hidden = !show;
             $('introLaterBtn').hidden = !show;
             $('introStartBtn').hidden = show;
+            $('introManual').hidden = !manual;
+            if (manual) {
+                const key = manualInstallKey();
+                $('introManual').dataset.i18n = key;
+                $('introManual').textContent = t(key);
+            }
         };
+
+        // Which manual install steps fit this browser
+        function manualInstallKey() {
+            const ua = navigator.userAgent;
+            if (/Firefox\//.test(ua) && !/Android|Mobile/.test(ua)) return 'introManualFirefox';
+            if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua)) return 'introManualMacSafari';
+            return 'introManualMenu';
+        }
 
         async function installApp() {
             const prompt = window.deferredInstallPrompt;
