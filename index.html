@@ -20,6 +20,7 @@
             var theme = localStorage.getItem('mashTheme');
             var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
             root.dataset.theme = dark ? 'dark' : 'light';
+            document.getElementById('themeColor').setAttribute('content', dark ? '#0F141C' : '#F5F6F8');
             if (localStorage.getItem('mashLang') === 'en') { root.lang = 'en'; root.dir = 'ltr'; }
         })();
         window.addEventListener('beforeinstallprompt', function (e) {
@@ -373,7 +374,7 @@
         }
 
         .sheet-body h3 { margin: 1.5rem 0 0.5rem; font-size: 0.95rem; font-weight: 600; color: var(--text); }
-        .sheet-body h3:first-child { margin-top: 0.25rem; }
+        .sheet-body h3:first-child, .tab-panel > h3:first-child { margin-top: 0.25rem; }
         .evidence-quote {
             margin: 0;
             padding: 0.75rem 0.9rem;
@@ -405,8 +406,21 @@
         .choice strong { display: block; color: var(--text); font-weight: 600; }
         .choice span { font-size: 0.85rem; }
         .setting-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
-        .install-section[hidden] { display: none; }
-        .install-section .btn { min-height: 50px; font-size: 1rem; }
+        .sheet-tabs { margin-bottom: 1rem; flex-shrink: 0; }
+        .seg-btn[aria-selected="true"] { color: var(--text); }
+        .tab-panel[hidden] { display: none; }
+        .setting-group {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+        }
+        .setting-group + .setting-group { margin-top: 0.75rem; }
+        .setting-group[hidden] { display: none; }
+        .setting-group h3 { margin-top: 0 !important; }
+        .setting-group .segmented { background: var(--track); }
+        .setting-group .choice { background: var(--card); }
+        .setting-group .btn { min-height: 50px; font-size: 1rem; }
         .steps { margin: 0; padding-inline-start: 1.25rem; color: var(--text); display: grid; gap: 0.6rem; }
         .steps li { padding-inline-start: 0.25rem; }
         .steps svg { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -530,61 +544,77 @@
     <!-- الإعدادات والأحكام -->
     <div class="sheet-overlay" id="infoSheet">
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-            <h2 id="infoTitle" data-i18n="infoTitle"></h2>
+            <h2 id="infoTitle" class="sr-only" data-i18n="infoTitle"></h2>
+            <div class="segmented compact sheet-tabs" id="sheetTabs" data-value="1" role="tablist" aria-labelledby="infoTitle">
+                <span class="segmented-thumb" aria-hidden="true"></span>
+                <button class="seg-btn" id="tabSettings" type="button" role="tab" aria-selected="true" aria-controls="panelSettings" onclick="showTab('settings')"><strong data-i18n="tabSettings"></strong></button>
+                <button class="seg-btn" id="tabRulings" type="button" role="tab" aria-selected="false" aria-controls="panelRulings" tabindex="-1" onclick="showTab('rulings')"><strong data-i18n="tabRulings"></strong></button>
+            </div>
+
             <div class="sheet-body">
-                <div class="install-section" id="installSection" hidden>
-                    <h3 data-i18n="installTitle"></h3>
-                    <button class="btn btn-primary" id="installBtn" type="button" onclick="installApp()">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
-                        <span data-i18n="installBtn"></span>
-                    </button>
-                    <p class="setting-hint" data-i18n="installHint"></p>
+                <!-- Settings -->
+                <div class="tab-panel" id="panelSettings" role="tabpanel" aria-labelledby="tabSettings">
+                    <section class="setting-group" id="installSection" hidden aria-labelledby="installLabel">
+                        <h3 id="installLabel" data-i18n="installTitle"></h3>
+                        <button class="btn btn-primary" id="installBtn" type="button" onclick="installApp()">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg>
+                            <span data-i18n="installBtn"></span>
+                        </button>
+                        <p class="setting-hint" data-i18n="installHint"></p>
+                    </section>
+
+                    <section class="setting-group" aria-labelledby="langLabel">
+                        <h3 id="langLabel">اللغة · Language</h3>
+                        <div class="segmented compact" id="langSelector" data-value="1" role="group" aria-labelledby="langLabel">
+                            <span class="segmented-thumb" aria-hidden="true"></span>
+                            <button class="seg-btn" id="btnAr" type="button" lang="ar" aria-pressed="true" onclick="setLang('ar')"><strong>العربية</strong></button>
+                            <button class="seg-btn" id="btnEn" type="button" lang="en" aria-pressed="false" onclick="setLang('en')"><strong>English</strong></button>
+                        </div>
+                    </section>
+
+                    <section class="setting-group" aria-labelledby="ruleLabel">
+                        <h3 id="ruleLabel" data-i18n="ruleTitle"></h3>
+                        <div class="choices" role="radiogroup" aria-labelledby="ruleLabel">
+                            <label class="choice">
+                                <input type="radio" name="rule" value="resident" onchange="setRule(this.value)">
+                                <div><strong data-i18n="ruleResidentTitle"></strong><span data-i18n="ruleResidentHint"></span></div>
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="rule" value="traveler" onchange="setRule(this.value)">
+                                <div><strong data-i18n="ruleTravelerTitle"></strong><span data-i18n="ruleTravelerHint"></span></div>
+                            </label>
+                        </div>
+                        <p class="setting-hint" data-i18n="ruleHint"></p>
+                    </section>
                 </div>
 
-                <h3 id="langLabel">اللغة · Language</h3>
-                <div class="segmented compact" id="langSelector" data-value="1" role="group" aria-labelledby="langLabel">
-                    <span class="segmented-thumb" aria-hidden="true"></span>
-                    <button class="seg-btn" id="btnAr" type="button" lang="ar" aria-pressed="true" onclick="setLang('ar')"><strong>العربية</strong></button>
-                    <button class="seg-btn" id="btnEn" type="button" lang="en" aria-pressed="false" onclick="setLang('en')"><strong>English</strong></button>
+                <!-- Rulings and evidence -->
+                <div class="tab-panel" id="panelRulings" role="tabpanel" aria-labelledby="tabRulings" hidden>
+                    <h3 data-i18n="evLegit"></h3>
+                    <blockquote class="evidence-quote">
+                        <p lang="ar">عَنْ المُغِيرَةِ بْنِ شُعْبَةَ - رَضِيَ اللَّٰهُ عَنْهُ - ... فَصَبَبْتُ عَلَيْهِ، <strong>فَتَوَضَّأَ وُضُوءَهُ لِلصَّلَاةِ، وَمَسَحَ عَلَى خُفَّيْهِ، ثُمَّ صَلَّى</strong>.</p>
+                        <p class="translation" lang="en">Al-Mughirah ibn Shu'bah said: … I poured water for him, and he performed ablution as for prayer, wiped over his khuffs, then prayed.</p>
+                        <cite data-i18n="srcBukhariMuslim"></cite>
+                    </blockquote>
+
+                    <h3 data-i18n="evDuration"></h3>
+                    <blockquote class="evidence-quote">
+                        <p lang="ar">... فَقَالَ عَلي بْن أَبِي طَالِبٍ: <strong>جَعَلَ رَسُولُ اللَّٰهِ ﷺ ثَلاثَةَ أَيَّامٍ وَلَيَالِيهِنَّ لِلْمُسَافِرِ وَيَوْمًا وَلَيْلَةً لِلْمُقِيمِ.</strong></p>
+                        <p class="translation" lang="en">Ali ibn Abi Talib said: The Messenger of Allah ﷺ set three days and their nights for the traveler, and a day and a night for the resident.</p>
+                        <cite data-i18n="srcMuslim"></cite>
+                    </blockquote>
+
+                    <h3 data-i18n="evPlace"></h3>
+                    <blockquote class="evidence-quote">
+                        <p lang="ar">... <strong>وَقَدْ رَأَيْتُ رَسُولُ اللَّٰهِ ﷺ يَمْسَحُ عَلَى ظَاهِرِ خُفَّيْهِ.</strong></p>
+                        <p class="translation" lang="en">… I saw the Messenger of Allah ﷺ wipe over the top of his khuffs.</p>
+                        <cite data-i18n="srcAbuDawud"></cite>
+                    </blockquote>
+
+                    <h3 data-i18n="aboutTitle"></h3>
+                    <p data-i18n="about1"></p>
+                    <p data-i18n="about2"></p>
                 </div>
-
-                <h3 id="ruleLabel" data-i18n="ruleTitle"></h3>
-                <div class="choices" role="radiogroup" aria-labelledby="ruleLabel">
-                    <label class="choice">
-                        <input type="radio" name="rule" value="traveler" onchange="setRule(this.value)">
-                        <div><strong data-i18n="ruleTravelerTitle"></strong><span data-i18n="ruleTravelerHint"></span></div>
-                    </label>
-                    <label class="choice">
-                        <input type="radio" name="rule" value="resident" onchange="setRule(this.value)">
-                        <div><strong data-i18n="ruleResidentTitle"></strong><span data-i18n="ruleResidentHint"></span></div>
-                    </label>
-                </div>
-                <p class="setting-hint" data-i18n="ruleHint"></p>
-
-                <h3 data-i18n="evLegit"></h3>
-                <blockquote class="evidence-quote">
-                    <p lang="ar">عَنْ المُغِيرَةِ بْنِ شُعْبَةَ - رَضِيَ اللَّٰهُ عَنْهُ - ... فَصَبَبْتُ عَلَيْهِ، <strong>فَتَوَضَّأَ وُضُوءَهُ لِلصَّلَاةِ، وَمَسَحَ عَلَى خُفَّيْهِ، ثُمَّ صَلَّى</strong>.</p>
-                    <p class="translation" lang="en">Al-Mughirah ibn Shu'bah said: … I poured water for him, and he performed ablution as for prayer, wiped over his khuffs, then prayed.</p>
-                    <cite data-i18n="srcBukhariMuslim"></cite>
-                </blockquote>
-
-                <h3 data-i18n="evDuration"></h3>
-                <blockquote class="evidence-quote">
-                    <p lang="ar">... فَقَالَ عَلي بْن أَبِي طَالِبٍ: <strong>جَعَلَ رَسُولُ اللَّٰهِ ﷺ ثَلاثَةَ أَيَّامٍ وَلَيَالِيهِنَّ لِلْمُسَافِرِ وَيَوْمًا وَلَيْلَةً لِلْمُقِيمِ.</strong></p>
-                    <p class="translation" lang="en">Ali ibn Abi Talib said: The Messenger of Allah ﷺ set three days and their nights for the traveler, and a day and a night for the resident.</p>
-                    <cite data-i18n="srcMuslim"></cite>
-                </blockquote>
-
-                <h3 data-i18n="evPlace"></h3>
-                <blockquote class="evidence-quote">
-                    <p lang="ar">... <strong>وَقَدْ رَأَيْتُ رَسُولُ اللَّٰهِ ﷺ يَمْسَحُ عَلَى ظَاهِرِ خُفَّيْهِ.</strong></p>
-                    <p class="translation" lang="en">… I saw the Messenger of Allah ﷺ wipe over the top of his khuffs.</p>
-                    <cite data-i18n="srcAbuDawud"></cite>
-                </blockquote>
-
-                <h3 data-i18n="aboutTitle"></h3>
-                <p data-i18n="about1"></p>
-                <p data-i18n="about2"></p>
             </div>
             <div class="sheet-actions">
                 <button class="btn btn-secondary" type="button" onclick="closeSheet('infoSheet')" data-i18n="close"></button>
@@ -678,6 +708,7 @@
                 calendar: 'إضافة تذكير إلى التقويم', endPeriod: 'إنهاء المدة',
                 today: 'اليوم', tomorrow: 'غدًا', yesterday: 'أمس',
                 infoTitle: 'الإعدادات والأحكام',
+                tabSettings: 'الإعدادات', tabRulings: 'الأحكام والأدلة',
                 ruleTitle: 'إذا سافر المقيم قبل انتهاء مدته',
                 ruleTravelerTitle: 'يُتمّ مدة المسافر (72 ساعة)',
                 ruleTravelerHint: 'مذهب الحنفية، ورواية عن الإمام أحمد',
@@ -738,6 +769,7 @@
                 calendar: 'Add reminder to calendar', endPeriod: 'End period',
                 today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday',
                 infoTitle: 'Settings and rulings',
+                tabSettings: 'Settings', tabRulings: 'Rulings and evidence',
                 ruleTitle: 'If a resident starts traveling before the period ends',
                 ruleTravelerTitle: 'Complete the traveler period (72 hours)',
                 ruleTravelerHint: 'Hanafi school, and a narration from Imam Ahmad',
@@ -801,9 +833,9 @@
         }
 
         // Ruling when a resident starts traveling mid-period:
-        // 'traveler' = complete 72h (default), 'resident' = complete 24h
+        // 'resident' = complete 24h (Shafi'i / Hanbali, default), 'traveler' = complete 72h
         function getRule() {
-            return localStorage.getItem('mashRule') === 'resident' ? 'resident' : 'traveler';
+            return localStorage.getItem('mashRule') === 'traveler' ? 'traveler' : 'resident';
         }
 
         // Stored state:
@@ -968,16 +1000,37 @@
             closeSheet('switchSheet');
         }
 
+        // ---- Settings sheet tabs ---------------------------------------------
+        function showTab(name) {
+            const settings = name === 'settings';
+            $('sheetTabs').dataset.value = settings ? '1' : '2';
+            $('tabSettings').setAttribute('aria-selected', settings);
+            $('tabRulings').setAttribute('aria-selected', !settings);
+            $('tabSettings').tabIndex = settings ? 0 : -1;
+            $('tabRulings').tabIndex = settings ? -1 : 0;
+            $('panelSettings').hidden = !settings;
+            $('panelRulings').hidden = settings;
+            document.querySelector('#infoSheet .sheet-body').scrollTop = 0;
+        }
+
+        // Arrow keys move between the two tabs
+        $('sheetTabs').addEventListener('keydown', (e) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+            e.preventDefault();
+            const next = document.activeElement === $('tabSettings') ? 'rulings' : 'settings';
+            showTab(next);
+            $(next === 'settings' ? 'tabSettings' : 'tabRulings').focus();
+        });
+
         // ---- Sheets ---------------------------------------------------------
         function openSheet(id, opener) {
             lastOpener = opener || document.activeElement;
             const overlay = $(id);
-            if (id === 'infoSheet') applyRuleUI();
+            if (id === 'infoSheet') { applyRuleUI(); showTab('settings'); }
             overlay.classList.add('open');
             document.body.style.overflow = 'hidden';
             const target = overlay.querySelector('input[type="datetime-local"]') || overlay.querySelector('.sheet-actions .btn');
             if (target) setTimeout(() => target.focus({ preventScroll: true }), 60);
-            if (id === 'infoSheet') overlay.querySelector('.sheet-body').scrollTop = 0;
         }
 
         function closeSheet(id, restoreFocus = true) {
@@ -1006,7 +1059,7 @@
             if (e.key === 'Escape') { dismissSheet(open.id); return; }
             if (e.key === 'Tab') {
                 // keep focus inside the open sheet
-                const items = [...open.querySelectorAll('button, input')].filter(x => !x.disabled);
+                const items = [...open.querySelectorAll('button, input')].filter(x => !x.disabled && x.offsetParent !== null && x.tabIndex !== -1);
                 if (!items.length) return;
                 const first = items[0], last = items[items.length - 1];
                 if (!open.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
