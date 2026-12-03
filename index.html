@@ -435,6 +435,8 @@
             cursor: pointer;
             transition: border-color 0.15s, background-color 0.15s;
         }
+        .lang-grid-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 1rem; }
+        .lang-grid-3 .lang-btn { min-height: 44px; padding: 0.4rem 0.25rem; font-size: 0.9rem; }
         .lang-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
         /* The bundled Plex Latin subset lacks some Turkish letters (ğ ş İ) */
         :root[lang="tr"] body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -696,6 +698,14 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introBody">
             <h2 id="introTitle" data-i18n="title"></h2>
             <div class="sheet-body">
+                <div class="lang-grid lang-grid-3" role="group" aria-label="اللغة · Language">
+                    <button class="lang-btn" type="button" lang="ar" data-lang="ar" aria-pressed="true" onclick="setLang('ar')">العربية</button>
+                    <button class="lang-btn" type="button" lang="en" data-lang="en" aria-pressed="false" onclick="setLang('en')">English</button>
+                    <button class="lang-btn" type="button" lang="fr" data-lang="fr" aria-pressed="false" onclick="setLang('fr')">Français</button>
+                    <button class="lang-btn" type="button" lang="tr" data-lang="tr" aria-pressed="false" onclick="setLang('tr')">Türkçe</button>
+                    <button class="lang-btn" type="button" lang="ur" data-lang="ur" aria-pressed="false" onclick="setLang('ur')">اردو</button>
+                    <button class="lang-btn" type="button" lang="id" data-lang="id" aria-pressed="false" onclick="setLang('id')">Indonesia</button>
+                </div>
                 <p id="introBody" class="intro-text" data-i18n="introBody"></p>
                 <p class="intro-text" id="introInstall" hidden data-i18n="introInstall"></p>
             </div>
@@ -1341,7 +1351,7 @@
             $('infoBtn').setAttribute('aria-label', t('settings'));
             $('infoBtn').title = t('settings');
             $('langLabel').textContent = lang === 'en' ? 'Language' : `${t('langTitle')} · Language`;
-            document.querySelectorAll('#langSelector [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+            document.querySelectorAll('.lang-btn[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
             applyTheme(document.documentElement.dataset.theme);
         }
 
