@@ -14,6 +14,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="المسح">
     <script>
+        // If the browser blocks site storage, reading localStorage throws and the
+        // app would not start: keep data in memory for this page instead
+        (function () {
+            try {
+                localStorage.setItem('mashProbe', '1');
+                localStorage.removeItem('mashProbe');
+            } catch (e) {
+                var mem = {};
+                window.mashNoStorage = true;
+                Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+                    getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+                    setItem: function (k, v) { mem[k] = String(v); },
+                    removeItem: function (k) { delete mem[k]; },
+                    clear: function () { mem = {}; },
+                    key: function (i) { var k = Object.keys(mem); return i < k.length ? k[i] : null; },
+                    get length() { return Object.keys(mem).length; }
+                } });
+            }
+        })();
         // Before first paint: saved theme (else the system's) and saved language
         (function () {
             var root = document.documentElement;
@@ -422,7 +441,10 @@
         .setting-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
         .intro-text { margin: 0 0 0.75rem; color: var(--text); line-height: 1.7; }
         .intro-text:last-child { margin-bottom: 0; }
-        .intro-hint { padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); background: var(--bg); font-size: 0.9rem; }
+        .intro-hint { padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font-size: 0.9rem; line-height: 1.6; }
+        .intro-hint p { margin: 0; }
+        .intro-hint p + p { margin-top: 0.5rem; }
+        .intro-hint .warn { color: var(--danger); font-weight: 500; }
         .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
         .lang-btn {
             min-height: 48px;
@@ -671,6 +693,7 @@
                     <li data-i18n="iosStep2"></li>
                     <li data-i18n="iosStep3"></li>
                 </ol>
+                <p class="setting-hint" id="iosOtherNote" data-i18n="introIosOther" hidden></p>
             </div>
             <div class="sheet-actions">
                 <button class="btn btn-secondary" type="button" onclick="closeSheet('iosInstallSheet')" data-i18n="gotIt"></button>
@@ -709,7 +732,7 @@
                 </div>
                 <p id="introBody" class="intro-text" data-i18n="introBody"></p>
                 <p class="intro-text" id="introInstall" hidden data-i18n="introInstall"></p>
-                <p class="intro-text intro-hint" id="introManual" hidden></p>
+                <div class="intro-hint" id="introNotes" hidden></div>
             </div>
             <div class="sheet-actions">
                 <button class="btn btn-secondary" id="introLaterBtn" type="button" onclick="closeIntro()" hidden data-i18n="introLater"></button>
@@ -842,7 +865,13 @@
                 introInstallBtn: 'تثبيت التطبيق', introLater: 'ليس الآن',
                 introManualMenu: 'لتثبيته: افتح قائمة المتصفح (⋮ أو ⋯) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
                 introManualFirefox: 'فايرفوكس على الحاسوب لا يثبّت التطبيقات. افتح هذه الصفحة في Chrome أو Edge لتثبيته.',
-                introManualMacSafari: 'لتثبيته في Safari: من قائمة «ملف» اختر «إضافة إلى Dock».',
+                introManualMacSafari: 'لتثبيته في Safari: من قائمة «ملف» اختر «إضافة إلى Dock». في إصدارات macOS الأقدم من Sonoma استخدم Chrome أو Edge.',
+                introPrivate: 'لا يظهر خيار التثبيت؟ ربما تتصفح في نافذة خاصة: افتح الصفحة في نافذة عادية. النافذة الخاصة تمسح المؤقت أيضًا عند إغلاقها.',
+                introAlready: 'هل ثبّته من قبل؟ افتحه من أيقونته على الشاشة الرئيسية.',
+                introInApp: 'هذه الصفحة مفتوحة داخل تطبيق آخر لا يمكنه تثبيتها. افتح القائمة (⋮ أو ⋯) واختر «فتح في المتصفح» (أو Chrome أو Safari)، ثم ثبّته من هناك.',
+                introIosOther: 'إن لم تجد «إضافة إلى الشاشة الرئيسية»، فافتح هذه الصفحة في Safari.',
+                introIosAlerts: 'على iPhone وiPad لا تعمل التنبيهات إلا بعد تثبيت التطبيق.',
+                noStorage: 'متصفحك يمنع هذا الموقع من حفظ البيانات، فسيضيع المؤقت عند إغلاق الصفحة. اسمح بملفات تعريف الارتباط وبيانات المواقع لهذا الموقع ليُحفظ.',
                 aboutTitle: 'عن التطبيق',
                 about1: 'يعمل بدون إنترنت، ويحفظ بياناته على جهازك فقط. تُحسب المدة من أول مسح بعد الحدث، وإذا غيّرت حالتك أثناءها تُحسب المدة الجديدة من الوقت نفسه.',
                 about2: 'نسألكم الدعاء للمطوّر ولأهله بظهر الغيب.',
@@ -923,7 +952,13 @@
                 introInstallBtn: 'Install the app', introLater: 'Not now',
                 introManualMenu: 'To install it, open your browser menu (⋮ or ⋯) and choose “Install app” or “Add to Home screen”.',
                 introManualFirefox: 'Firefox on computers can’t install apps. Open this page in Chrome or Edge to install it.',
-                introManualMacSafari: 'To install it in Safari, choose File › Add to Dock.',
+                introManualMacSafari: 'To install it in Safari, choose File › Add to Dock. On macOS before Sonoma, use Chrome or Edge instead.',
+                introPrivate: 'No install option? You may be in a private window: open this page in a normal one. A private window also erases the timer when you close it.',
+                introAlready: 'Already installed? Open it from its icon on your home screen.',
+                introInApp: 'This page is open inside another app, which can’t install it. Open the menu (⋮ or ⋯), choose “Open in browser” (or Chrome or Safari), then install it from there.',
+                introIosOther: 'If you don’t see “Add to Home Screen”, open this page in Safari.',
+                introIosAlerts: 'On iPhone and iPad, alerts work only once the app is installed.',
+                noStorage: 'Your browser is blocking this site from saving data, so the timer will be lost when you close the page. Allow cookies and site data for this site to keep it.',
                 aboutTitle: 'About',
                 about1: 'Works offline and keeps its data on your device only. The period counts from the first wipe after breaking wudu; if you change your status during it, the new period counts from that same moment.',
                 about2: 'Please remember the developer and his family in your prayers.',
@@ -961,7 +996,7 @@
                 rowStart: 'Premier mash', rowEnd: 'Fin',
                 notRecorded: 'Non enregistré',
                 endsAfter: (h) => `${h} heures après le premier mash`,
-                ruleNote: 'Vous avez commencé en résident : la période du résident s’applique (selon vos réglages).',
+                ruleNote: 'Vous avez commencé en résident : la période du résident s’applique (selon vos réglages).',
                 expiredTitle: 'La période du mash est terminée',
                 expiredBody: 'Lavez vos pieds lors de vos prochaines ablutions, puis commencez une nouvelle période après avoir mis vos khuffs en état de pureté.',
                 start: 'J’ai fait le mash à l’instant', earlier: 'J’ai fait le mash plus tôt',
@@ -977,44 +1012,50 @@
                 ruleHint: 'Dans les deux cas, la période compte à partir du premier mash. Suivez les savants en qui vous avez confiance.',
                 evLegit: 'Sa légitimité', evDuration: 'Sa durée', evPlace: 'Où passer les mains',
                 srcBukhariMuslim: 'Al-Bukhari et Muslim', srcMuslim: 'Muslim', srcAbuDawud: 'Abu Dawud',
-                evTr1: 'Al-Mughira ibn Shu’ba a dit : … Je lui ai versé de l’eau, il fit ses ablutions comme pour la prière, passa les mains sur ses khuffs, puis pria.',
-                evTr2: 'Ali ibn Abi Talib a dit : Le Messager d’Allah ﷺ a fixé trois jours et leurs nuits pour le voyageur, et un jour et une nuit pour le résident.',
+                evTr1: 'Al-Mughira ibn Shu’ba a dit : … Je lui ai versé de l’eau, il fit ses ablutions comme pour la prière, passa les mains sur ses khuffs, puis pria.',
+                evTr2: 'Ali ibn Abi Talib a dit : Le Messager d’Allah ﷺ a fixé trois jours et leurs nuits pour le voyageur, et un jour et une nuit pour le résident.',
                 evTr3: '… J’ai vu le Messager d’Allah ﷺ passer les mains sur le dessus de ses khuffs.',
                 installTitle: 'Installer l’application',
                 installBtn: 'Ajouter à l’écran d’accueil',
                 installHint: 'S’ouvre comme une application à part et fonctionne hors ligne.',
                 iosTitle: 'Installer sur iPhone et iPad',
                 iosStep1: 'Touchez le bouton Partager dans la barre du navigateur',
-                iosStep2: 'Choisissez « Sur l’écran d’accueil ».',
-                iosStep3: 'Touchez « Ajouter » en haut de l’écran.',
+                iosStep2: 'Choisissez « Sur l’écran d’accueil ».',
+                iosStep3: 'Touchez « Ajouter » en haut de l’écran.',
                 gotIt: 'Compris',
                 saidInstalled: 'Application installée.',
                 installedTitle: 'Application installée',
-                installedStep1: 'Ouvrez-la depuis l’icône « المسح » de votre écran d’accueil, comme toute autre application.',
+                installedStep1: 'Ouvrez-la depuis l’icône « المسح » de votre écran d’accueil, comme toute autre application.',
                 installedStep2: 'Vous pouvez fermer cette page du navigateur, vous n’en aurez plus besoin.',
                 welcomeTitle: 'Bienvenue dans le minuteur du mash',
                 welcomeStep1: 'Ouvrez toujours l’application depuis son icône sur l’écran d’accueil. Elle fonctionne hors ligne.',
-                welcomeStep2: 'Au premier mash après avoir perdu vos ablutions, touchez « J’ai fait le mash à l’instant ». Si vous avez oublié, utilisez « J’ai fait le mash plus tôt ».',
-                welcomeStep3: 'Les alertes n’arrivent que lorsque l’application est ouverte : ajoutez un rappel au calendrier pour être prévenu dans tous les cas.',
+                welcomeStep2: 'Au premier mash après avoir perdu vos ablutions, touchez « J’ai fait le mash à l’instant ». Si vous avez oublié, utilisez « J’ai fait le mash plus tôt ».',
+                welcomeStep3: 'Les alertes n’arrivent que lorsque l’application est ouverte : ajoutez un rappel au calendrier pour être prévenu dans tous les cas.',
                 welcomeStep4: 'La langue et la règle du voyageur se trouvent dans le bouton des réglages, en haut.',
                 enableNotif: 'Activer les notifications',
                 welcomeStart: 'Commencer',
-                introBody: 'Il calcule votre période de mash sur les khuffs à partir du premier mash : un jour et une nuit pour le résident, trois jours pour le voyageur, et vous prévient avant la fin.',
-                introInstall: 'Installez-le sur votre écran d’accueil : il s’ouvre d’un geste comme toute application et fonctionne hors ligne.',
+                introBody: 'Il calcule votre période de mash sur les khuffs à partir du premier mash : un jour et une nuit pour le résident, trois jours pour le voyageur, et vous prévient avant la fin.',
+                introInstall: 'Installez-le sur votre écran d’accueil : il s’ouvre d’un geste comme toute application et fonctionne hors ligne.',
                 introInstallBtn: 'Installer l’application', introLater: 'Plus tard',
-                introManualMenu: 'Pour l’installer, ouvrez le menu du navigateur (⋮ ou ⋯) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+                introManualMenu: 'Pour l’installer, ouvrez le menu du navigateur (⋮ ou ⋯) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
                 introManualFirefox: 'Firefox sur ordinateur ne peut pas installer d’applications. Ouvrez cette page dans Chrome ou Edge pour l’installer.',
-                introManualMacSafari: 'Pour l’installer dans Safari, choisissez Fichier › Ajouter au Dock.',
+                introManualMacSafari: 'Pour l’installer dans Safari, choisissez Fichier › Ajouter au Dock. Avant macOS Sonoma, utilisez plutôt Chrome ou Edge.',
+                introPrivate: 'Pas d’option d’installation ? Vous êtes peut-être en navigation privée : ouvrez cette page dans une fenêtre normale. Une fenêtre privée efface aussi le minuteur à sa fermeture.',
+                introAlready: 'Déjà installée ? Ouvrez-la depuis son icône sur l’écran d’accueil.',
+                introInApp: 'Cette page est ouverte dans une autre application, qui ne peut pas l’installer. Ouvrez le menu (⋮ ou ⋯), choisissez « Ouvrir dans le navigateur » (ou Chrome ou Safari), puis installez-la depuis là.',
+                introIosOther: 'Si vous ne voyez pas « Sur l’écran d’accueil », ouvrez cette page dans Safari.',
+                introIosAlerts: 'Sur iPhone et iPad, les alertes ne fonctionnent qu’une fois l’application installée.',
+                noStorage: 'Votre navigateur empêche ce site d’enregistrer des données : le minuteur sera perdu à la fermeture de la page. Autorisez les cookies et données de site pour ce site afin de le conserver.',
                 aboutTitle: 'À propos',
-                about1: 'Fonctionne hors ligne et garde ses données uniquement sur votre appareil. La période compte à partir du premier mash après avoir perdu les ablutions ; si vous changez de situation pendant celle-ci, la nouvelle période compte à partir du même moment.',
+                about1: 'Fonctionne hors ligne et garde ses données uniquement sur votre appareil. La période compte à partir du premier mash après avoir perdu les ablutions ; si vous changez de situation pendant celle-ci, la nouvelle période compte à partir du même moment.',
                 about2: 'Merci de penser au développeur et à sa famille dans vos invocations.',
                 close: 'Fermer', back: 'Retour', cancel: 'Annuler',
-                resetTitle: 'Terminer la période ?',
+                resetTitle: 'Terminer la période ?',
                 resetBody: 'Si vous avez retiré vos khuffs ou lavé vos pieds, cette période est terminée. Le minuteur s’arrête, et une nouvelle période commencera à votre prochain premier mash.',
-                switchTitle: 'Passer en résident ?',
+                switchTitle: 'Passer en résident ?',
                 switchBody: 'Plus de 24 heures, la période du résident, se sont écoulées depuis votre premier mash. Passer en résident termine la période maintenant, et vous devrez laver vos pieds lors de vos prochaines ablutions.',
                 stayTraveler: 'Rester voyageur', switchConfirm: 'Passer en résident',
-                customTitle: 'Quand avez-vous fait le premier mash ?', customLabel: 'Date et heure du premier mash',
+                customTitle: 'Quand avez-vous fait le premier mash ?', customLabel: 'Date et heure du premier mash',
                 customHint: 'Si vous ne vous en souvenez pas exactement, choisissez l’heure la plus tôt possible, par précaution.',
                 startTimer: 'Démarrer le minuteur',
                 errEmpty: 'Choisissez une date et une heure.',
@@ -1085,7 +1126,13 @@
                 introInstallBtn: 'Uygulamayı yükle', introLater: 'Şimdi değil',
                 introManualMenu: 'Yüklemek için tarayıcı menüsünü (⋮ veya ⋯) açın ve “Uygulamayı yükle” veya “Ana ekrana ekle”yi seçin.',
                 introManualFirefox: 'Bilgisayardaki Firefox uygulama yükleyemez. Yüklemek için bu sayfayı Chrome veya Edge’de açın.',
-                introManualMacSafari: 'Safari’de yüklemek için Dosya › Dock’a Ekle’yi seçin.',
+                introManualMacSafari: 'Safari’de yüklemek için Dosya › Dock’a Ekle’yi seçin. macOS Sonoma’dan eski sürümlerde Chrome veya Edge kullanın.',
+                introPrivate: 'Yükleme seçeneği yok mu? Gizli pencerede olabilirsiniz: bu sayfayı normal bir pencerede açın. Gizli pencere kapanınca sayaç da silinir.',
+                introAlready: 'Zaten yüklediniz mi? Ana ekranınızdaki simgesinden açın.',
+                introInApp: 'Bu sayfa başka bir uygulamanın içinde açık ve oradan yüklenemez. Menüyü (⋮ veya ⋯) açıp “Tarayıcıda aç”ı (ya da Chrome veya Safari) seçin, sonra oradan yükleyin.',
+                introIosOther: '“Ana Ekrana Ekle”yi göremiyorsanız bu sayfayı Safari’de açın.',
+                introIosAlerts: 'iPhone ve iPad’de uyarılar yalnızca uygulama yüklendikten sonra çalışır.',
+                noStorage: 'Tarayıcınız bu sitenin veri kaydetmesini engelliyor; sayfayı kapatınca sayaç kaybolur. Korumak için bu siteye çerez ve site verisi izni verin.',
                 aboutTitle: 'Hakkında',
                 about1: 'Çevrimdışı çalışır ve verilerini yalnızca cihazınızda tutar. Süre, abdest bozulduktan sonraki ilk meshten itibaren sayılır; süre içinde durumunuzu değiştirirseniz yeni süre de aynı andan itibaren sayılır.',
                 about2: 'Lütfen dualarınızda geliştiriciyi ve ailesini unutmayın.',
@@ -1166,7 +1213,13 @@
                 introInstallBtn: 'ایپ انسٹال کریں', introLater: 'ابھی نہیں',
                 introManualMenu: 'انسٹال کرنے کے لیے براؤزر کا مینو (⋮ یا ⋯) کھولیں اور «Install app» یا «Add to Home screen» منتخب کریں۔',
                 introManualFirefox: 'کمپیوٹر پر Firefox ایپس انسٹال نہیں کر سکتا۔ انسٹال کرنے کے لیے یہ صفحہ Chrome یا Edge میں کھولیں۔',
-                introManualMacSafari: 'Safari میں انسٹال کرنے کے لیے File › Add to Dock منتخب کریں۔',
+                introManualMacSafari: 'Safari میں انسٹال کرنے کے لیے File › Add to Dock منتخب کریں۔ macOS Sonoma سے پرانے ورژن میں Chrome یا Edge استعمال کریں۔',
+                introPrivate: 'انسٹال کا آپشن نظر نہیں آ رہا؟ شاید آپ پرائیویٹ ونڈو میں ہیں: یہ صفحہ عام ونڈو میں کھولیں۔ پرائیویٹ ونڈو بند ہونے پر ٹائمر بھی مٹ جاتا ہے۔',
+                introAlready: 'پہلے سے انسٹال ہے؟ اسے ہوم اسکرین پر اس کے آئیکن سے کھولیں۔',
+                introInApp: 'یہ صفحہ کسی دوسری ایپ کے اندر کھلا ہے جو اسے انسٹال نہیں کر سکتی۔ مینو (⋮ یا ⋯) کھولیں، «Open in browser» (یا Chrome یا Safari) منتخب کریں، پھر وہاں سے انسٹال کریں۔',
+                introIosOther: 'اگر «Add to Home Screen» نظر نہ آئے تو یہ صفحہ Safari میں کھولیں۔',
+                introIosAlerts: 'iPhone اور iPad پر اطلاعات صرف ایپ انسٹال کرنے کے بعد کام کرتی ہیں۔',
+                noStorage: 'آپ کا براؤزر اس سائٹ کو ڈیٹا محفوظ کرنے سے روک رہا ہے، اس لیے صفحہ بند کرنے پر ٹائمر ضائع ہو جائے گا۔ اسے محفوظ رکھنے کے لیے اس سائٹ کو کوکیز اور سائٹ ڈیٹا کی اجازت دیں۔',
                 aboutTitle: 'ایپ کے بارے میں',
                 about1: 'یہ انٹرنیٹ کے بغیر چلتی ہے اور اپنا ڈیٹا صرف آپ کے آلے پر رکھتی ہے۔ مدت وضو ٹوٹنے کے بعد پہلے مسح سے شمار ہوتی ہے؛ اگر مدت کے دوران آپ کی حالت بدل جائے تو نئی مدت بھی اسی وقت سے شمار ہوتی ہے۔',
                 about2: 'براہِ کرم اپنی دعاؤں میں ڈویلپر اور اس کے گھر والوں کو یاد رکھیں۔',
@@ -1247,7 +1300,13 @@
                 introInstallBtn: 'Pasang aplikasi', introLater: 'Nanti saja',
                 introManualMenu: 'Untuk memasangnya, buka menu browser (⋮ atau ⋯) lalu pilih “Instal aplikasi” atau “Tambahkan ke Layar utama”.',
                 introManualFirefox: 'Firefox di komputer tidak dapat memasang aplikasi. Buka halaman ini di Chrome atau Edge untuk memasangnya.',
-                introManualMacSafari: 'Untuk memasangnya di Safari, pilih File › Tambahkan ke Dock.',
+                introManualMacSafari: 'Untuk memasangnya di Safari, pilih File › Tambahkan ke Dock. Pada macOS sebelum Sonoma, gunakan Chrome atau Edge.',
+                introPrivate: 'Tidak ada opsi pasang? Mungkin Anda di jendela pribadi (penyamaran): buka halaman ini di jendela biasa. Jendela pribadi juga menghapus timer saat ditutup.',
+                introAlready: 'Sudah terpasang? Buka dari ikonnya di layar utama.',
+                introInApp: 'Halaman ini terbuka di dalam aplikasi lain yang tidak bisa memasangnya. Buka menu (⋮ atau ⋯), pilih “Buka di browser” (atau Chrome atau Safari), lalu pasang dari sana.',
+                introIosOther: 'Jika tidak melihat “Tambah ke Layar Utama”, buka halaman ini di Safari.',
+                introIosAlerts: 'Di iPhone dan iPad, peringatan hanya berfungsi setelah aplikasi dipasang.',
+                noStorage: 'Browser Anda memblokir situs ini menyimpan data, jadi timer akan hilang saat halaman ditutup. Izinkan cookie dan data situs untuk situs ini agar tetap tersimpan.',
                 aboutTitle: 'Tentang',
                 about1: 'Berfungsi tanpa internet dan menyimpan datanya hanya di perangkat Anda. Masa dihitung dari usapan pertama setelah wudu batal; jika status Anda berubah di tengahnya, masa baru dihitung dari waktu yang sama.',
                 about2: 'Mohon doakan pengembang dan keluarganya.',
@@ -1788,31 +1847,57 @@
             /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+        // Browsers built into other apps (social and chat apps, Android WebView):
+        // they cannot install, the page must be opened in a real browser first
+        const isInAppBrowser = () =>
+            /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|Telegram|WhatsApp|MicroMessenger|Pinterest|LinkedInApp|; wv\)/.test(navigator.userAgent);
+
+        // Chrome, Firefox, Edge... on iPhone/iPad (Add to Home Screen may be missing)
+        const isIOSOtherBrowser = () => isIOS() && /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(navigator.userAgent);
+
+        // The browser can install the app from a button (its own prompt, or the iOS guide)
+        const canInstallFromButton = () =>
+            !isInstalled() && !isInAppBrowser() && !!(window.deferredInstallPrompt || isIOS());
+
+        // Notes under the intro text: warnings, and how to install by hand where
+        // there is no install button
+        function introNoteKeys() {
+            const keys = [];
+            if (window.mashNoStorage) keys.push('noStorage');
+            if (isInstalled()) return keys;
+            if (isInAppBrowser()) return keys.concat('introInApp');
+            if (isIOS()) {
+                if (isIOSOtherBrowser()) keys.push('introIosOther');
+                return keys.concat('introIosAlerts', 'introAlready');
+            }
+            if (window.deferredInstallPrompt) return keys;
+            const ua = navigator.userAgent;
+            if (/Firefox\//.test(ua) && !/Android|Mobile/.test(ua)) return keys.concat('introManualFirefox');
+            if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua)) {
+                return keys.concat('introManualMacSafari', 'introAlready');
+            }
+            return keys.concat('introManualMenu', 'introPrivate', 'introAlready');
+        }
+
         window.updateInstallUI = function () {
-            const show = !isInstalled() && !!(window.deferredInstallPrompt || isIOS());
+            const show = canInstallFromButton();
             $('installSection').hidden = !show;
-            // Intro sheet: an install button where the app can install itself,
-            // otherwise how to install it by hand in this browser
-            const manual = !isInstalled() && !show;
+            $('iosOtherNote').hidden = !isIOSOtherBrowser();
+            // Intro sheet: an install button where possible, otherwise how to install by hand
             $('introInstall').hidden = isInstalled();
             $('introInstallBtn').hidden = !show;
             $('introLaterBtn').hidden = !show;
             $('introStartBtn').hidden = show;
-            $('introManual').hidden = !manual;
-            if (manual) {
-                const key = manualInstallKey();
-                $('introManual').dataset.i18n = key;
-                $('introManual').textContent = t(key);
-            }
+            const box = $('introNotes');
+            box.replaceChildren(...introNoteKeys().map(key => {
+                const p = document.createElement('p');
+                p.dataset.i18n = key;
+                p.textContent = t(key);
+                if (key === 'noStorage') p.className = 'warn';
+                return p;
+            }));
+            box.hidden = !box.childElementCount;
         };
-
-        // Which manual install steps fit this browser
-        function manualInstallKey() {
-            const ua = navigator.userAgent;
-            if (/Firefox\//.test(ua) && !/Android|Mobile/.test(ua)) return 'introManualFirefox';
-            if (/Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua)) return 'introManualMacSafari';
-            return 'introManualMenu';
-        }
 
         async function installApp() {
             const prompt = window.deferredInstallPrompt;
@@ -1841,7 +1926,8 @@
 
         // First visit in the browser: what the app is, and a suggestion to install it
         function maybeShowIntro() {
-            if (isInstalled() || localStorage.getItem('mashIntroSeen')) return;
+            // Shown once; always shown when data cannot be saved, to say so
+            if (!window.mashNoStorage && (isInstalled() || localStorage.getItem('mashIntroSeen'))) return;
             openSheet('introSheet', $('startBtn'));
         }
 
@@ -1890,7 +1976,7 @@
         });
 
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('sw.js');
+            navigator.serviceWorker.register('sw.js').catch(() => {});
         }
     </script>
 </body>
