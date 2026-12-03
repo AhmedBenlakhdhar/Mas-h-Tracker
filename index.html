@@ -640,6 +640,41 @@
         </div>
     </div>
 
+    <!-- بعد التثبيت مباشرة (في المتصفح) -->
+    <div class="sheet-overlay" id="installedSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="installedTitle">
+            <h2 id="installedTitle" data-i18n="installedTitle"></h2>
+            <div class="sheet-body">
+                <ol class="steps">
+                    <li data-i18n="installedStep1"></li>
+                    <li data-i18n="installedStep2"></li>
+                </ol>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-primary" type="button" onclick="closeSheet('installedSheet')" data-i18n="gotIt"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- أول فتح للتطبيق المثبّت -->
+    <div class="sheet-overlay" id="welcomeSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+            <h2 id="welcomeTitle" data-i18n="welcomeTitle"></h2>
+            <div class="sheet-body">
+                <ol class="steps">
+                    <li data-i18n="welcomeStep1"></li>
+                    <li data-i18n="welcomeStep2"></li>
+                    <li data-i18n="welcomeStep3"></li>
+                    <li data-i18n="welcomeStep4"></li>
+                </ol>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-secondary" id="welcomeNotifBtn" type="button" onclick="enableNotifications()" hidden data-i18n="enableNotif"></button>
+                <button class="btn btn-primary" type="button" onclick="closeWelcome()" data-i18n="welcomeStart"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- إنهاء المدة -->
     <div class="sheet-overlay" id="resetSheet">
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
@@ -726,6 +761,16 @@
                 iosStep3: 'اضغط «إضافة» في أعلى الشاشة.',
                 gotIt: 'حسنًا',
                 saidInstalled: 'تم تثبيت التطبيق.',
+                installedTitle: 'تم تثبيت التطبيق',
+                installedStep1: 'افتحه من أيقونة «المسح» على الشاشة الرئيسية، مثل أي تطبيق آخر.',
+                installedStep2: 'يمكنك إغلاق هذه الصفحة في المتصفح، فلن تحتاجها بعد الآن.',
+                welcomeTitle: 'أهلًا بك في مؤقت المسح',
+                welcomeStep1: 'افتح التطبيق دائمًا من أيقونته على الشاشة الرئيسية. يعمل بدون إنترنت.',
+                welcomeStep2: 'عند أول مسح بعد الحدث، اضغط «بدأتُ المسح الآن». وإن نسيت، اختر «مسحتُ في وقت سابق».',
+                welcomeStep3: 'التنبيهات تصل والتطبيق مفتوح فقط، فأضف تذكيرًا إلى التقويم ليصلك التنبيه في كل الأحوال.',
+                welcomeStep4: 'اللغة ورأي الفقهاء في المسافر من زر الإعدادات أعلى الشاشة.',
+                enableNotif: 'تفعيل التنبيهات',
+                welcomeStart: 'ابدأ',
                 aboutTitle: 'عن التطبيق',
                 about1: 'يعمل بدون إنترنت، ويحفظ بياناته على جهازك فقط. تُحسب المدة من أول مسح بعد الحدث، وإذا غيّرت حالتك أثناءها تُحسب المدة الجديدة من الوقت نفسه.',
                 about2: 'نسألكم الدعاء للمطوّر ولأهله بظهر الغيب.',
@@ -787,6 +832,16 @@
                 iosStep3: 'Tap “Add” at the top of the screen.',
                 gotIt: 'Got it',
                 saidInstalled: 'App installed.',
+                installedTitle: 'App installed',
+                installedStep1: 'Open it from the “المسح” icon on your home screen, like any other app.',
+                installedStep2: "You can close this browser page, you won't need it anymore.",
+                welcomeTitle: 'Welcome to Wiping Timer',
+                welcomeStep1: 'Always open the app from its home-screen icon. It works offline.',
+                welcomeStep2: 'At your first wipe after breaking wudu, tap “I wiped just now”. If you forgot, use “I wiped earlier”.',
+                welcomeStep3: 'Alerts only arrive while the app is open, so add a calendar reminder to be alerted in any case.',
+                welcomeStep4: 'Language and the traveler ruling are in the settings button at the top.',
+                enableNotif: 'Enable notifications',
+                welcomeStart: 'Get started',
                 aboutTitle: 'About',
                 about1: 'Works offline and keeps its data on your device only. The period counts from the first wipe after breaking wudu; if you change your status during it, the new period counts from that same moment.',
                 about2: 'Please remember the developer and his family in your prayers.',
@@ -1044,6 +1099,7 @@
 
         function dismissSheet(id) {
             if (id === 'switchSheet') cancelSwitch();
+            else if (id === 'welcomeSheet') closeWelcome();
             else closeSheet(id);
         }
 
@@ -1332,17 +1388,42 @@
             }
         }
 
+        // In the browser tab right after installing: say where the app now is
         window.addEventListener('appinstalled', () => {
             window.deferredInstallPrompt = null;
             updateInstallUI();
+            if (isInstalled()) return;
+            document.querySelectorAll('.sheet-overlay.open').forEach(el => el.classList.remove('open'));
+            openSheet('installedSheet', $('infoBtn'));
             announce(t('saidInstalled'));
         });
+
+        // First launch of the installed app: short tips, shown once
+        function maybeShowWelcome() {
+            if (!isInstalled() || localStorage.getItem('mashWelcomed')) return;
+            $('welcomeNotifBtn').hidden = !('Notification' in window && Notification.permission === 'default');
+            openSheet('welcomeSheet', $('startBtn'));
+        }
+
+        function closeWelcome() {
+            localStorage.setItem('mashWelcomed', '1');
+            closeSheet('welcomeSheet');
+        }
+
+        function enableNotifications() {
+            const done = () => { $('welcomeNotifBtn').hidden = true; };
+            try {
+                const r = Notification.requestPermission(done);
+                if (r && r.then) r.then(done);
+            } catch (e) { done(); }
+        }
         matchMedia('(display-mode: standalone)').addEventListener('change', updateInstallUI);
 
         // ---- Init -------------------------------------------------------------
         applyLang();
         render();
         updateInstallUI();
+        maybeShowWelcome();
 
         // Refresh at once when the app comes back to the foreground
         document.addEventListener('visibilitychange', () => {
