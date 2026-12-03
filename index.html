@@ -21,7 +21,9 @@
             var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
             root.dataset.theme = dark ? 'dark' : 'light';
             document.getElementById('themeColor').setAttribute('content', dark ? '#0F141C' : '#F5F6F8');
-            if (localStorage.getItem('mashLang') === 'en') { root.lang = 'en'; root.dir = 'ltr'; }
+            var l = localStorage.getItem('mashLang');
+            if (/^(en|fr|tr|id)$/.test(l)) { root.lang = l; root.dir = 'ltr'; }
+            else if (l === 'ur') root.lang = 'ur';
         })();
         window.addEventListener('beforeinstallprompt', function (e) {
             e.preventDefault();
@@ -386,7 +388,7 @@
         .evidence-quote p[lang="ar"] { direction: rtl; text-align: right; }
         .evidence-quote strong { font-weight: 600; }
         .evidence-quote .translation { display: none; margin-top: 0.5rem; color: var(--muted); line-height: 1.6; }
-        [lang="en"] .evidence-quote .translation { display: block; }
+        :root:not([lang="ar"]) .evidence-quote .translation { display: block; }
         .evidence-quote cite { display: block; margin-top: 0.35rem; font-style: normal; font-size: 0.8rem; color: var(--muted); }
 
         /* Choice list (ruling setting) */
@@ -406,6 +408,22 @@
         .choice strong { display: block; color: var(--text); font-weight: 600; }
         .choice span { font-size: 0.85rem; }
         .setting-hint { margin: 0.5rem 0 0; font-size: 0.85rem; }
+        .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+        .lang-btn {
+            min-height: 48px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            color: var(--text);
+            font: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        .lang-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+        /* The bundled Plex Latin subset lacks some Turkish letters (ğ ş İ) */
+        :root[lang="tr"] body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
         .sheet-tabs { margin-bottom: 1rem; flex-shrink: 0; }
         .seg-btn[aria-selected="true"] { color: var(--text); }
         .tab-panel[hidden] { display: none; }
@@ -565,10 +583,13 @@
 
                     <section class="setting-group" aria-labelledby="langLabel">
                         <h3 id="langLabel">اللغة · Language</h3>
-                        <div class="segmented compact" id="langSelector" data-value="1" role="group" aria-labelledby="langLabel">
-                            <span class="segmented-thumb" aria-hidden="true"></span>
-                            <button class="seg-btn" id="btnAr" type="button" lang="ar" aria-pressed="true" onclick="setLang('ar')"><strong>العربية</strong></button>
-                            <button class="seg-btn" id="btnEn" type="button" lang="en" aria-pressed="false" onclick="setLang('en')"><strong>English</strong></button>
+                        <div class="lang-grid" id="langSelector" role="group" aria-labelledby="langLabel">
+                            <button class="lang-btn" type="button" lang="ar" data-lang="ar" aria-pressed="true" onclick="setLang('ar')">العربية</button>
+                            <button class="lang-btn" type="button" lang="en" data-lang="en" aria-pressed="false" onclick="setLang('en')">English</button>
+                            <button class="lang-btn" type="button" lang="fr" data-lang="fr" aria-pressed="false" onclick="setLang('fr')">Français</button>
+                            <button class="lang-btn" type="button" lang="tr" data-lang="tr" aria-pressed="false" onclick="setLang('tr')">Türkçe</button>
+                            <button class="lang-btn" type="button" lang="ur" data-lang="ur" aria-pressed="false" onclick="setLang('ur')">اردو</button>
+                            <button class="lang-btn" type="button" lang="id" data-lang="id" aria-pressed="false" onclick="setLang('id')">Indonesia</button>
                         </div>
                     </section>
 
@@ -593,21 +614,21 @@
                     <h3 data-i18n="evLegit"></h3>
                     <blockquote class="evidence-quote">
                         <p lang="ar">عَنْ المُغِيرَةِ بْنِ شُعْبَةَ - رَضِيَ اللَّٰهُ عَنْهُ - ... فَصَبَبْتُ عَلَيْهِ، <strong>فَتَوَضَّأَ وُضُوءَهُ لِلصَّلَاةِ، وَمَسَحَ عَلَى خُفَّيْهِ، ثُمَّ صَلَّى</strong>.</p>
-                        <p class="translation" lang="en">Al-Mughirah ibn Shu'bah said: … I poured water for him, and he performed ablution as for prayer, wiped over his khuffs, then prayed.</p>
+                        <p class="translation" data-i18n="evTr1"></p>
                         <cite data-i18n="srcBukhariMuslim"></cite>
                     </blockquote>
 
                     <h3 data-i18n="evDuration"></h3>
                     <blockquote class="evidence-quote">
                         <p lang="ar">... فَقَالَ عَلي بْن أَبِي طَالِبٍ: <strong>جَعَلَ رَسُولُ اللَّٰهِ ﷺ ثَلاثَةَ أَيَّامٍ وَلَيَالِيهِنَّ لِلْمُسَافِرِ وَيَوْمًا وَلَيْلَةً لِلْمُقِيمِ.</strong></p>
-                        <p class="translation" lang="en">Ali ibn Abi Talib said: The Messenger of Allah ﷺ set three days and their nights for the traveler, and a day and a night for the resident.</p>
+                        <p class="translation" data-i18n="evTr2"></p>
                         <cite data-i18n="srcMuslim"></cite>
                     </blockquote>
 
                     <h3 data-i18n="evPlace"></h3>
                     <blockquote class="evidence-quote">
                         <p lang="ar">... <strong>وَقَدْ رَأَيْتُ رَسُولُ اللَّٰهِ ﷺ يَمْسَحُ عَلَى ظَاهِرِ خُفَّيْهِ.</strong></p>
-                        <p class="translation" lang="en">… I saw the Messenger of Allah ﷺ wipe over the top of his khuffs.</p>
+                        <p class="translation" data-i18n="evTr3"></p>
                         <cite data-i18n="srcAbuDawud"></cite>
                     </blockquote>
 
@@ -792,7 +813,8 @@
                 notifEndTitle: 'انتهت مدة المسح', notifEndBody: 'اغسل رجليك في الوضوء القادم.',
                 notifSoonTitle: 'اقتربت نهاية مدة المسح', notifSoonBody: 'بقيت أقل من 10 دقائق على انتهاء المدة.',
                 icsTitle: 'انتهاء مدة المسح', icsBody: 'انتهت مدة المسح على الخفين. اغسل رجليك في الوضوء القادم.',
-                icsSoon: 'بقيت 10 دقائق على انتهاء مدة المسح'
+                icsSoon: 'بقيت 10 دقائق على انتهاء مدة المسح',
+                langTitle: 'اللغة'
             },
             en: {
                 title: 'Wiping Timer',
@@ -823,6 +845,9 @@
                 ruleHint: 'Either way, the period counts from the first wipe. Follow the scholars you trust.',
                 evLegit: 'Its legitimacy', evDuration: 'Its duration', evPlace: 'Where to wipe',
                 srcBukhariMuslim: 'Al-Bukhari and Muslim', srcMuslim: 'Muslim', srcAbuDawud: 'Abu Dawud',
+                evTr1: "Al-Mughirah ibn Shu'bah said: … I poured water for him, and he performed ablution as for prayer, wiped over his khuffs, then prayed.",
+                evTr2: 'Ali ibn Abi Talib said: The Messenger of Allah ﷺ set three days and their nights for the traveler, and a day and a night for the resident.',
+                evTr3: '… I saw the Messenger of Allah ﷺ wipe over the top of his khuffs.',
                 installTitle: 'Install the app',
                 installBtn: 'Add to home screen',
                 installHint: 'Opens as its own app and works offline.',
@@ -863,12 +888,323 @@
                 notifEndTitle: 'Wiping period ended', notifEndBody: 'Wash your feet in your next wudu.',
                 notifSoonTitle: 'Wiping period ending soon', notifSoonBody: 'Less than 10 minutes left.',
                 icsTitle: 'Wiping period ends', icsBody: 'Your wiping period over the khuffs has ended. Wash your feet in your next wudu.',
-                icsSoon: '10 minutes left in your wiping period'
+                icsSoon: '10 minutes left in your wiping period',
+                langTitle: 'Language'
+            },
+            fr: {
+                title: 'Minuteur du mash',
+                modeGroup: 'Votre situation',
+                resident: 'Résident', traveler: 'Voyageur', h24: '24 heures', h72: '72 heures',
+                themeToDark: 'Mode nuit', themeToLight: 'Mode jour',
+                settings: 'Réglages et règles',
+                stIdle: 'Non commencée', stRunning: 'En cours', stUrgent: 'Fin dans quelques minutes', stExpired: 'Période terminée',
+                ringFull: 'Période complète', ringLeft: 'Restant',
+                unitH: 'heures', unitM: 'min', unitS: 's',
+                timerAria: (h, m) => `${h} heures ${m} minutes`,
+                rowStart: 'Premier mash', rowEnd: 'Fin',
+                notRecorded: 'Non enregistré',
+                endsAfter: (h) => `${h} heures après le premier mash`,
+                ruleNote: 'Vous avez commencé en résident : la période du résident s’applique (selon vos réglages).',
+                expiredTitle: 'La période du mash est terminée',
+                expiredBody: 'Lavez vos pieds lors de vos prochaines ablutions, puis commencez une nouvelle période après avoir mis vos khuffs en état de pureté.',
+                start: 'J’ai fait le mash à l’instant', earlier: 'J’ai fait le mash plus tôt',
+                calendar: 'Rappel dans le calendrier', endPeriod: 'Terminer la période',
+                today: 'Aujourd’hui', tomorrow: 'Demain', yesterday: 'Hier',
+                infoTitle: 'Réglages et règles',
+                tabSettings: 'Réglages', tabRulings: 'Règles et preuves',
+                ruleTitle: 'Si un résident part en voyage avant la fin de sa période',
+                ruleTravelerTitle: 'Il complète la période du voyageur (72 heures)',
+                ruleTravelerHint: 'École hanafite, et une narration de l’imam Ahmad',
+                ruleResidentTitle: 'Il complète la période du résident (24 heures)',
+                ruleResidentHint: 'École chaféite, et la position connue des hanbalites',
+                ruleHint: 'Dans les deux cas, la période compte à partir du premier mash. Suivez les savants en qui vous avez confiance.',
+                evLegit: 'Sa légitimité', evDuration: 'Sa durée', evPlace: 'Où passer les mains',
+                srcBukhariMuslim: 'Al-Bukhari et Muslim', srcMuslim: 'Muslim', srcAbuDawud: 'Abu Dawud',
+                evTr1: 'Al-Mughira ibn Shu’ba a dit : … Je lui ai versé de l’eau, il fit ses ablutions comme pour la prière, passa les mains sur ses khuffs, puis pria.',
+                evTr2: 'Ali ibn Abi Talib a dit : Le Messager d’Allah ﷺ a fixé trois jours et leurs nuits pour le voyageur, et un jour et une nuit pour le résident.',
+                evTr3: '… J’ai vu le Messager d’Allah ﷺ passer les mains sur le dessus de ses khuffs.',
+                installTitle: 'Installer l’application',
+                installBtn: 'Ajouter à l’écran d’accueil',
+                installHint: 'S’ouvre comme une application à part et fonctionne hors ligne.',
+                iosTitle: 'Installer sur iPhone et iPad',
+                iosStep1: 'Touchez le bouton Partager dans la barre du navigateur',
+                iosStep2: 'Choisissez « Sur l’écran d’accueil ».',
+                iosStep3: 'Touchez « Ajouter » en haut de l’écran.',
+                gotIt: 'Compris',
+                saidInstalled: 'Application installée.',
+                installedTitle: 'Application installée',
+                installedStep1: 'Ouvrez-la depuis l’icône « المسح » de votre écran d’accueil, comme toute autre application.',
+                installedStep2: 'Vous pouvez fermer cette page du navigateur, vous n’en aurez plus besoin.',
+                welcomeTitle: 'Bienvenue dans le minuteur du mash',
+                welcomeStep1: 'Ouvrez toujours l’application depuis son icône sur l’écran d’accueil. Elle fonctionne hors ligne.',
+                welcomeStep2: 'Au premier mash après avoir perdu vos ablutions, touchez « J’ai fait le mash à l’instant ». Si vous avez oublié, utilisez « J’ai fait le mash plus tôt ».',
+                welcomeStep3: 'Les alertes n’arrivent que lorsque l’application est ouverte : ajoutez un rappel au calendrier pour être prévenu dans tous les cas.',
+                welcomeStep4: 'La langue et la règle du voyageur se trouvent dans le bouton des réglages, en haut.',
+                enableNotif: 'Activer les notifications',
+                welcomeStart: 'Commencer',
+                aboutTitle: 'À propos',
+                about1: 'Fonctionne hors ligne et garde ses données uniquement sur votre appareil. La période compte à partir du premier mash après avoir perdu les ablutions ; si vous changez de situation pendant celle-ci, la nouvelle période compte à partir du même moment.',
+                about2: 'Merci de penser au développeur et à sa famille dans vos invocations.',
+                close: 'Fermer', back: 'Retour', cancel: 'Annuler',
+                resetTitle: 'Terminer la période ?',
+                resetBody: 'Si vous avez retiré vos khuffs ou lavé vos pieds, cette période est terminée. Le minuteur s’arrête, et une nouvelle période commencera à votre prochain premier mash.',
+                switchTitle: 'Passer en résident ?',
+                switchBody: 'Plus de 24 heures, la période du résident, se sont écoulées depuis votre premier mash. Passer en résident termine la période maintenant, et vous devrez laver vos pieds lors de vos prochaines ablutions.',
+                stayTraveler: 'Rester voyageur', switchConfirm: 'Passer en résident',
+                customTitle: 'Quand avez-vous fait le premier mash ?', customLabel: 'Date et heure du premier mash',
+                customHint: 'Si vous ne vous en souvenez pas exactement, choisissez l’heure la plus tôt possible, par précaution.',
+                startTimer: 'Démarrer le minuteur',
+                errEmpty: 'Choisissez une date et une heure.',
+                errFuture: 'Cette heure n’est pas encore arrivée. Choisissez une heure passée.',
+                errTooOld: (h) => `Plus de ${h} heures se sont écoulées depuis, la période est donc terminée. Lavez vos pieds lors de vos prochaines ablutions.`,
+                saidStarted: 'Minuteur démarré.', saidReset: 'Période terminée, minuteur arrêté.', saidExpired: 'La période du mash est terminée.',
+                saidMode: (h) => `La période se termine ${h} heures après le premier mash.`,
+                saidCalendar: 'Fichier de rappel créé. Ouvrez-le pour l’ajouter à votre calendrier.',
+                notifEndTitle: 'Période du mash terminée', notifEndBody: 'Lavez vos pieds lors de vos prochaines ablutions.',
+                notifSoonTitle: 'La période du mash se termine bientôt', notifSoonBody: 'Moins de 10 minutes restantes.',
+                icsTitle: 'Fin de la période du mash', icsBody: 'Votre période de mash sur les khuffs est terminée. Lavez vos pieds lors de vos prochaines ablutions.',
+                icsSoon: 'Plus que 10 minutes avant la fin de la période du mash',
+                langTitle: 'Langue'
+            },
+            tr: {
+                title: 'Mesh Sayacı',
+                modeGroup: 'Durumunuz',
+                resident: 'Mukim', traveler: 'Yolcu', h24: '24 saat', h72: '72 saat',
+                themeToDark: 'Gece modu', themeToLight: 'Gündüz modu',
+                settings: 'Ayarlar ve hükümler',
+                stIdle: 'Başlamadı', stRunning: 'Devam ediyor', stUrgent: 'Dakikalar içinde bitiyor', stExpired: 'Süre doldu',
+                ringFull: 'Tam süre', ringLeft: 'Kalan',
+                unitH: 'saat', unitM: 'dk', unitS: 'sn',
+                timerAria: (h, m) => `${h} saat ${m} dakika`,
+                rowStart: 'İlk mesh', rowEnd: 'Bitiş',
+                notRecorded: 'Henüz kaydedilmedi',
+                endsAfter: (h) => `İlk meshten ${h} saat sonra`,
+                ruleNote: 'Meshe mukimken başladınız; ayarlarınıza göre mukim süresi geçerlidir.',
+                expiredTitle: 'Mesh süresi doldu',
+                expiredBody: 'Bir sonraki abdestte ayaklarınızı yıkayın; mestleri abdestli olarak giydikten sonra yeni bir süre başlatın.',
+                start: 'Şimdi mesh ettim', earlier: 'Daha önce mesh ettim',
+                calendar: 'Takvime hatırlatıcı ekle', endPeriod: 'Süreyi bitir',
+                today: 'Bugün', tomorrow: 'Yarın', yesterday: 'Dün',
+                infoTitle: 'Ayarlar ve hükümler',
+                tabSettings: 'Ayarlar', tabRulings: 'Hükümler ve deliller',
+                ruleTitle: 'Mukim, süresi bitmeden yolculuğa çıkarsa',
+                ruleTravelerTitle: 'Yolcu süresini tamamlar (72 saat)',
+                ruleTravelerHint: 'Hanefî mezhebi ve İmam Ahmed’den bir rivayet',
+                ruleResidentTitle: 'Mukim süresini tamamlar (24 saat)',
+                ruleResidentHint: 'Şâfiî mezhebi ve Hanbelîlerde meşhur görüş',
+                ruleHint: 'Her iki durumda da süre ilk meshten itibaren sayılır. Güvendiğiniz âlimlere uyun.',
+                evLegit: 'Meşruiyeti', evDuration: 'Süresi', evPlace: 'Mesh yeri',
+                srcBukhariMuslim: 'Buhârî ve Müslim', srcMuslim: 'Müslim', srcAbuDawud: 'Ebû Dâvûd',
+                evTr1: 'Muğîre b. Şu’be dedi ki: … Ona su döktüm; namaz abdesti gibi abdest aldı, mestleri üzerine mesh etti, sonra namaz kıldı.',
+                evTr2: 'Ali b. Ebû Tâlib dedi ki: Resûlullah ﷺ yolcu için üç gün üç gece, mukim için bir gün bir gece süre belirledi.',
+                evTr3: '… Resûlullah ﷺ’in mestlerinin üstüne mesh ettiğini gördüm.',
+                installTitle: 'Uygulamayı yükle',
+                installBtn: 'Ana ekrana ekle',
+                installHint: 'Ayrı bir uygulama olarak açılır ve çevrimdışı çalışır.',
+                iosTitle: 'iPhone ve iPad’e yükleme',
+                iosStep1: 'Tarayıcı çubuğundaki Paylaş düğmesine dokunun',
+                iosStep2: '“Ana Ekrana Ekle”yi seçin.',
+                iosStep3: 'Ekranın üstündeki “Ekle”ye dokunun.',
+                gotIt: 'Tamam',
+                saidInstalled: 'Uygulama yüklendi.',
+                installedTitle: 'Uygulama yüklendi',
+                installedStep1: 'Diğer uygulamalar gibi, ana ekranınızdaki “المسح” simgesinden açın.',
+                installedStep2: 'Tarayıcıdaki bu sayfayı kapatabilirsiniz, artık ona ihtiyacınız yok.',
+                welcomeTitle: 'Mesh Sayacı’na hoş geldiniz',
+                welcomeStep1: 'Uygulamayı her zaman ana ekrandaki simgesinden açın. Çevrimdışı çalışır.',
+                welcomeStep2: 'Abdestiniz bozulduktan sonraki ilk meshte “Şimdi mesh ettim”e dokunun. Unuttuysanız “Daha önce mesh ettim”i kullanın.',
+                welcomeStep3: 'Uyarılar yalnızca uygulama açıkken gelir; her durumda haberdar olmak için takvime hatırlatıcı ekleyin.',
+                welcomeStep4: 'Dil ve yolcu hükmü, üstteki ayarlar düğmesindedir.',
+                enableNotif: 'Bildirimleri aç',
+                welcomeStart: 'Başla',
+                aboutTitle: 'Hakkında',
+                about1: 'Çevrimdışı çalışır ve verilerini yalnızca cihazınızda tutar. Süre, abdest bozulduktan sonraki ilk meshten itibaren sayılır; süre içinde durumunuzu değiştirirseniz yeni süre de aynı andan itibaren sayılır.',
+                about2: 'Lütfen dualarınızda geliştiriciyi ve ailesini unutmayın.',
+                close: 'Kapat', back: 'Geri', cancel: 'İptal',
+                resetTitle: 'Süre bitirilsin mi?',
+                resetBody: 'Mestlerinizi çıkardıysanız veya ayaklarınızı yıkadıysanız bu süre bitmiştir. Sayaç durur; yeni süre bir sonraki ilk meshte başlar.',
+                switchTitle: 'Mukime geçilsin mi?',
+                switchBody: 'İlk meshinizin üzerinden, mukim süresi olan 24 saatten fazla geçti. Mukime geçmek süreyi şimdi bitirir ve bir sonraki abdestte ayaklarınızı yıkamanız gerekir.',
+                stayTraveler: 'Yolcu kal', switchConfirm: 'Mukime geç',
+                customTitle: 'İlk meshi ne zaman yaptınız?', customLabel: 'İlk meshin tarihi ve saati',
+                customHint: 'Tam hatırlamıyorsanız, ihtiyaten mümkün olan en erken saati seçin.',
+                startTimer: 'Sayacı başlat',
+                errEmpty: 'Bir tarih ve saat seçin.',
+                errFuture: 'Bu saat henüz gelmedi. Geçmiş bir saat seçin.',
+                errTooOld: (h) => `O zamandan bu yana ${h} saatten fazla geçti, yani süre doldu. Bir sonraki abdestte ayaklarınızı yıkayın.`,
+                saidStarted: 'Sayaç başladı.', saidReset: 'Süre bitti, sayaç durdu.', saidExpired: 'Mesh süresi doldu.',
+                saidMode: (h) => `Süre, ilk meshten ${h} saat sonra biter.`,
+                saidCalendar: 'Hatırlatıcı dosyası oluşturuldu. Takviminize eklemek için açın.',
+                notifEndTitle: 'Mesh süresi doldu', notifEndBody: 'Bir sonraki abdestte ayaklarınızı yıkayın.',
+                notifSoonTitle: 'Mesh süresi bitmek üzere', notifSoonBody: '10 dakikadan az kaldı.',
+                icsTitle: 'Mesh süresi bitiyor', icsBody: 'Mestler üzerine mesh süreniz doldu. Bir sonraki abdestte ayaklarınızı yıkayın.',
+                icsSoon: 'Mesh süresinin bitmesine 10 dakika kaldı',
+                langTitle: 'Dil'
+            },
+            ur: {
+                title: 'مسح ٹائمر',
+                modeGroup: 'آپ کی حالت',
+                resident: 'مقیم', traveler: 'مسافر', h24: '24 گھنٹے', h72: '72 گھنٹے',
+                themeToDark: 'رات کا موڈ', themeToLight: 'دن کا موڈ',
+                settings: 'ترتیبات اور احکام',
+                stIdle: 'مدت شروع نہیں ہوئی', stRunning: 'مدت جاری ہے', stUrgent: 'چند منٹ میں ختم', stExpired: 'مدت ختم ہو گئی',
+                ringFull: 'پوری مدت', ringLeft: 'باقی',
+                unitH: 'گھنٹے', unitM: 'منٹ', unitS: 'سیکنڈ',
+                timerAria: (h, m) => `${h} گھنٹے ${m} منٹ`,
+                rowStart: 'پہلا مسح', rowEnd: 'مدت کا اختتام',
+                notRecorded: 'ابھی درج نہیں ہوا',
+                endsAfter: (h) => `پہلے مسح کے ${h} گھنٹے بعد`,
+                ruleNote: 'آپ نے مسح مقیم ہونے کی حالت میں شروع کیا، اس لیے آپ کی ترتیبات کے مطابق مقیم کی مدت لاگو ہے۔',
+                expiredTitle: 'مسح کی مدت ختم ہو گئی',
+                expiredBody: 'اگلے وضو میں پاؤں دھوئیں، پھر باوضو موزے پہننے کے بعد نئی مدت شروع کریں۔',
+                start: 'میں نے ابھی مسح کیا', earlier: 'میں نے پہلے مسح کیا تھا',
+                calendar: 'کیلنڈر میں یاد دہانی شامل کریں', endPeriod: 'مدت ختم کریں',
+                today: 'آج', tomorrow: 'کل', yesterday: 'گزشتہ کل',
+                infoTitle: 'ترتیبات اور احکام',
+                tabSettings: 'ترتیبات', tabRulings: 'احکام اور دلائل',
+                ruleTitle: 'اگر مقیم اپنی مدت ختم ہونے سے پہلے سفر شروع کرے',
+                ruleTravelerTitle: 'مسافر کی مدت پوری کرے (72 گھنٹے)',
+                ruleTravelerHint: 'حنفی مذہب، اور امام احمد سے ایک روایت',
+                ruleResidentTitle: 'مقیم کی مدت پوری کرے (24 گھنٹے)',
+                ruleResidentHint: 'شافعی مذہب، اور حنابلہ کا مشہور قول',
+                ruleHint: 'دونوں صورتوں میں مدت پہلے مسح سے شمار ہوتی ہے۔ جن علما پر آپ کو اعتماد ہو ان کی پیروی کریں۔',
+                evLegit: 'اس کی مشروعیت', evDuration: 'اس کی مدت', evPlace: 'مسح کی جگہ',
+                srcBukhariMuslim: 'متفق علیہ', srcMuslim: 'صحیح مسلم', srcAbuDawud: 'سنن ابی داود',
+                evTr1: 'مغیرہ بن شعبہ نے فرمایا: … میں نے آپ ﷺ پر پانی ڈالا، تو آپ نے نماز والا وضو کیا، اپنے موزوں پر مسح کیا، پھر نماز پڑھی۔',
+                evTr2: 'علی بن ابی طالب نے فرمایا: رسول اللہ ﷺ نے مسافر کے لیے تین دن اور ان کی راتیں، اور مقیم کے لیے ایک دن اور ایک رات مقرر فرمائی۔',
+                evTr3: '… میں نے رسول اللہ ﷺ کو اپنے موزوں کے اوپر والے حصے پر مسح کرتے دیکھا۔',
+                installTitle: 'ایپ انسٹال کریں',
+                installBtn: 'ہوم اسکرین پر شامل کریں',
+                installHint: 'الگ ایپ کی طرح کھلتی ہے اور انٹرنیٹ کے بغیر چلتی ہے۔',
+                iosTitle: 'iPhone اور iPad پر انسٹال کرنا',
+                iosStep1: 'براؤزر بار میں شیئر کا بٹن دبائیں',
+                iosStep2: '«Add to Home Screen» منتخب کریں۔',
+                iosStep3: 'اسکرین کے اوپر «Add» دبائیں۔',
+                gotIt: 'ٹھیک ہے',
+                saidInstalled: 'ایپ انسٹال ہو گئی۔',
+                installedTitle: 'ایپ انسٹال ہو گئی',
+                installedStep1: 'اسے دوسری ایپس کی طرح ہوم اسکرین پر «المسح» آئیکن سے کھولیں۔',
+                installedStep2: 'آپ براؤزر کا یہ صفحہ بند کر سکتے ہیں، اب اس کی ضرورت نہیں۔',
+                welcomeTitle: 'مسح ٹائمر میں خوش آمدید',
+                welcomeStep1: 'ایپ ہمیشہ ہوم اسکرین پر اس کے آئیکن سے کھولیں۔ یہ انٹرنیٹ کے بغیر چلتی ہے۔',
+                welcomeStep2: 'وضو ٹوٹنے کے بعد پہلے مسح پر «میں نے ابھی مسح کیا» دبائیں۔ اگر بھول گئے ہوں تو «میں نے پہلے مسح کیا تھا» منتخب کریں۔',
+                welcomeStep3: 'اطلاعات صرف ایپ کھلی ہونے پر آتی ہیں، اس لیے ہر حال میں اطلاع پانے کے لیے کیلنڈر میں یاد دہانی شامل کریں۔',
+                welcomeStep4: 'زبان اور مسافر کا حکم اوپر ترتیبات کے بٹن میں ہیں۔',
+                enableNotif: 'اطلاعات فعال کریں',
+                welcomeStart: 'شروع کریں',
+                aboutTitle: 'ایپ کے بارے میں',
+                about1: 'یہ انٹرنیٹ کے بغیر چلتی ہے اور اپنا ڈیٹا صرف آپ کے آلے پر رکھتی ہے۔ مدت وضو ٹوٹنے کے بعد پہلے مسح سے شمار ہوتی ہے؛ اگر مدت کے دوران آپ کی حالت بدل جائے تو نئی مدت بھی اسی وقت سے شمار ہوتی ہے۔',
+                about2: 'براہِ کرم اپنی دعاؤں میں ڈویلپر اور اس کے گھر والوں کو یاد رکھیں۔',
+                close: 'بند کریں', back: 'واپس', cancel: 'منسوخ',
+                resetTitle: 'مدت ختم کریں؟',
+                resetBody: 'اگر آپ نے موزے اتار دیے یا پاؤں دھو لیے تو یہ مدت ختم ہو گئی۔ ٹائمر رک جائے گا، اور اگلے پہلے مسح پر نئی مدت شروع ہوگی۔',
+                switchTitle: 'مقیم پر منتقل کریں؟',
+                switchBody: 'پہلے مسح کو 24 گھنٹے، یعنی مقیم کی مدت، سے زیادہ گزر چکے ہیں۔ مقیم پر منتقل ہونے سے مدت ابھی ختم ہو جائے گی، اور اگلے وضو میں پاؤں دھونا لازم ہوگا۔',
+                stayTraveler: 'مسافر ہی رہیں', switchConfirm: 'مقیم پر منتقل کریں',
+                customTitle: 'آپ نے پہلا مسح کب کیا؟', customLabel: 'پہلے مسح کی تاریخ اور وقت',
+                customHint: 'اگر وقت ٹھیک یاد نہ ہو تو احتیاطاً سب سے پہلا ممکنہ وقت منتخب کریں۔',
+                startTimer: 'ٹائمر شروع کریں',
+                errEmpty: 'تاریخ اور وقت منتخب کریں۔',
+                errFuture: 'یہ وقت ابھی نہیں آیا۔ گزرا ہوا وقت منتخب کریں۔',
+                errTooOld: (h) => `اس وقت کو ${h} گھنٹے سے زیادہ گزر چکے ہیں، اس لیے مدت ختم ہو گئی۔ اگلے وضو میں پاؤں دھوئیں۔`,
+                saidStarted: 'ٹائمر شروع ہو گیا۔', saidReset: 'مدت ختم ہو گئی، ٹائمر رک گیا۔', saidExpired: 'مسح کی مدت ختم ہو گئی۔',
+                saidMode: (h) => `مدت پہلے مسح کے ${h} گھنٹے بعد ختم ہوگی۔`,
+                saidCalendar: 'یاد دہانی کی فائل بن گئی۔ کیلنڈر میں شامل کرنے کے لیے اسے کھولیں۔',
+                notifEndTitle: 'مسح کی مدت ختم ہو گئی', notifEndBody: 'اگلے وضو میں پاؤں دھوئیں۔',
+                notifSoonTitle: 'مسح کی مدت ختم ہونے والی ہے', notifSoonBody: '10 منٹ سے کم باقی ہیں۔',
+                icsTitle: 'مسح کی مدت کا اختتام', icsBody: 'موزوں پر مسح کی آپ کی مدت ختم ہو گئی۔ اگلے وضو میں پاؤں دھوئیں۔',
+                icsSoon: 'مسح کی مدت ختم ہونے میں 10 منٹ باقی ہیں',
+                langTitle: 'زبان'
+            },
+            id: {
+                title: 'Timer Usap Khuf',
+                modeGroup: 'Status Anda',
+                resident: 'Mukim', traveler: 'Musafir', h24: '24 jam', h72: '72 jam',
+                themeToDark: 'Mode malam', themeToLight: 'Mode siang',
+                settings: 'Pengaturan dan hukum',
+                stIdle: 'Belum dimulai', stRunning: 'Sedang berjalan', stUrgent: 'Berakhir dalam beberapa menit', stExpired: 'Masa berakhir',
+                ringFull: 'Masa penuh', ringLeft: 'Tersisa',
+                unitH: 'jam', unitM: 'mnt', unitS: 'dtk',
+                timerAria: (h, m) => `${h} jam ${m} menit`,
+                rowStart: 'Usapan pertama', rowEnd: 'Masa berakhir',
+                notRecorded: 'Belum dicatat',
+                endsAfter: (h) => `${h} jam setelah usapan pertama`,
+                ruleNote: 'Anda mulai mengusap saat mukim, jadi berlaku masa mukim (sesuai pengaturan Anda).',
+                expiredTitle: 'Masa mengusap telah berakhir',
+                expiredBody: 'Basuh kaki Anda pada wudu berikutnya, lalu mulai masa baru setelah memakai khuf dalam keadaan suci.',
+                start: 'Saya baru saja mengusap', earlier: 'Saya mengusap sebelumnya',
+                calendar: 'Pengingat di kalender', endPeriod: 'Akhiri masa',
+                today: 'Hari ini', tomorrow: 'Besok', yesterday: 'Kemarin',
+                infoTitle: 'Pengaturan dan hukum',
+                tabSettings: 'Pengaturan', tabRulings: 'Hukum & dalil',
+                ruleTitle: 'Jika orang mukim bepergian sebelum masanya habis',
+                ruleTravelerTitle: 'Menyempurnakan masa musafir (72 jam)',
+                ruleTravelerHint: 'Mazhab Hanafi, dan satu riwayat dari Imam Ahmad',
+                ruleResidentTitle: 'Menyempurnakan masa mukim (24 jam)',
+                ruleResidentHint: 'Mazhab Syafi’i, dan pendapat masyhur mazhab Hanbali',
+                ruleHint: 'Dalam kedua pendapat, masa dihitung dari usapan pertama. Ikutilah ulama yang Anda percayai.',
+                evLegit: 'Dasar hukumnya', evDuration: 'Masanya', evPlace: 'Bagian yang diusap',
+                srcBukhariMuslim: 'Muttafaq ’alaih', srcMuslim: 'HR. Muslim', srcAbuDawud: 'HR. Abu Dawud',
+                evTr1: 'Al-Mughirah bin Syu’bah berkata: … Aku menuangkan air untuk beliau, lalu beliau berwudu seperti wudu untuk salat, mengusap kedua khufnya, kemudian salat.',
+                evTr2: 'Ali bin Abi Thalib berkata: Rasulullah ﷺ menetapkan tiga hari tiga malam bagi musafir, dan sehari semalam bagi orang mukim.',
+                evTr3: '… Aku melihat Rasulullah ﷺ mengusap bagian atas kedua khufnya.',
+                installTitle: 'Pasang aplikasi',
+                installBtn: 'Tambahkan ke layar utama',
+                installHint: 'Terbuka sebagai aplikasi tersendiri dan berfungsi tanpa internet.',
+                iosTitle: 'Memasang di iPhone dan iPad',
+                iosStep1: 'Ketuk tombol Bagikan di bilah browser',
+                iosStep2: 'Pilih “Tambah ke Layar Utama”.',
+                iosStep3: 'Ketuk “Tambah” di bagian atas layar.',
+                gotIt: 'Mengerti',
+                saidInstalled: 'Aplikasi terpasang.',
+                installedTitle: 'Aplikasi terpasang',
+                installedStep1: 'Buka dari ikon “المسح” di layar utama, seperti aplikasi lainnya.',
+                installedStep2: 'Anda bisa menutup halaman browser ini, Anda tidak memerlukannya lagi.',
+                welcomeTitle: 'Selamat datang di Timer Usap Khuf',
+                welcomeStep1: 'Selalu buka aplikasi dari ikonnya di layar utama. Aplikasi ini berfungsi tanpa internet.',
+                welcomeStep2: 'Pada usapan pertama setelah wudu batal, ketuk “Saya baru saja mengusap”. Jika lupa, gunakan “Saya mengusap sebelumnya”.',
+                welcomeStep3: 'Peringatan hanya muncul saat aplikasi terbuka, jadi tambahkan pengingat ke kalender agar Anda tetap diingatkan.',
+                welcomeStep4: 'Bahasa dan hukum musafir ada di tombol pengaturan di bagian atas.',
+                enableNotif: 'Aktifkan notifikasi',
+                welcomeStart: 'Mulai',
+                aboutTitle: 'Tentang',
+                about1: 'Berfungsi tanpa internet dan menyimpan datanya hanya di perangkat Anda. Masa dihitung dari usapan pertama setelah wudu batal; jika status Anda berubah di tengahnya, masa baru dihitung dari waktu yang sama.',
+                about2: 'Mohon doakan pengembang dan keluarganya.',
+                close: 'Tutup', back: 'Kembali', cancel: 'Batal',
+                resetTitle: 'Akhiri masa?',
+                resetBody: 'Jika Anda melepas khuf atau membasuh kaki, masa ini telah berakhir. Timer berhenti, dan masa baru dimulai pada usapan pertama berikutnya.',
+                switchTitle: 'Beralih ke mukim?',
+                switchBody: 'Sudah lebih dari 24 jam, yaitu masa mukim, sejak usapan pertama Anda. Beralih ke mukim mengakhiri masa sekarang, dan Anda wajib membasuh kaki pada wudu berikutnya.',
+                stayTraveler: 'Tetap musafir', switchConfirm: 'Beralih ke mukim',
+                customTitle: 'Kapan Anda pertama kali mengusap?', customLabel: 'Tanggal dan waktu usapan pertama',
+                customHint: 'Jika tidak ingat persis, pilih waktu paling awal yang mungkin, untuk kehati-hatian.',
+                startTimer: 'Mulai timer',
+                errEmpty: 'Pilih tanggal dan waktu.',
+                errFuture: 'Waktu itu belum tiba. Pilih waktu yang sudah lewat.',
+                errTooOld: (h) => `Sudah lebih dari ${h} jam sejak waktu itu, jadi masanya telah berakhir. Basuh kaki Anda pada wudu berikutnya.`,
+                saidStarted: 'Timer dimulai.', saidReset: 'Masa berakhir, timer berhenti.', saidExpired: 'Masa mengusap telah berakhir.',
+                saidMode: (h) => `Masa berakhir ${h} jam setelah usapan pertama.`,
+                saidCalendar: 'File pengingat dibuat. Buka untuk menambahkannya ke kalender.',
+                notifEndTitle: 'Masa mengusap berakhir', notifEndBody: 'Basuh kaki Anda pada wudu berikutnya.',
+                notifSoonTitle: 'Masa mengusap segera berakhir', notifSoonBody: 'Tersisa kurang dari 10 menit.',
+                icsTitle: 'Masa mengusap berakhir', icsBody: 'Masa mengusap khuf Anda telah berakhir. Basuh kaki Anda pada wudu berikutnya.',
+                icsSoon: '10 menit lagi masa mengusap berakhir',
+                langTitle: 'Bahasa'
             }
         };
 
-        let lang = localStorage.getItem('mashLang') === 'en' ? 'en' : 'ar';
-        const t = (key) => STRINGS[lang][key];
+        // Date locale and list comma for each language; ar and ur are right-to-left
+        const LANGS = {
+            ar: { locale: 'ar-u-nu-latn', comma: '،', rtl: true },
+            en: { locale: 'en-GB', comma: ',' },
+            fr: { locale: 'fr-FR', comma: ',' },
+            tr: { locale: 'tr-TR', comma: ',' },
+            ur: { locale: 'ur-PK-u-nu-latn', comma: '،', rtl: true },
+            id: { locale: 'id-ID', comma: ',' }
+        };
+        const pickLang = (code) => (code && LANGS[code] ? code : 'ar');
+        let lang = pickLang(localStorage.getItem('mashLang'));
+        const t = (key) => STRINGS[lang][key] ?? STRINGS.en[key];
 
         // ---- State ----------------------------------------------------------
         let interval = null;
@@ -944,18 +1280,17 @@
         function applyLang() {
             const root = document.documentElement;
             root.lang = lang;
-            root.dir = lang === 'en' ? 'ltr' : 'rtl';
+            root.dir = LANGS[lang].rtl ? 'rtl' : 'ltr';
             document.title = t('title');
             document.querySelectorAll('[data-i18n]').forEach(el => {
-                const v = t(el.dataset.i18n);
+                const v = STRINGS[lang][el.dataset.i18n] ?? (lang === 'ar' ? undefined : STRINGS.en[el.dataset.i18n]);
                 if (typeof v === 'string') el.textContent = v;
             });
             $('modeSelector').setAttribute('aria-label', t('modeGroup'));
             $('infoBtn').setAttribute('aria-label', t('settings'));
             $('infoBtn').title = t('settings');
-            $('langSelector').dataset.value = lang === 'en' ? '2' : '1';
-            $('btnAr').setAttribute('aria-pressed', lang === 'ar');
-            $('btnEn').setAttribute('aria-pressed', lang === 'en');
+            $('langLabel').textContent = lang === 'en' ? 'Language' : `${t('langTitle')} · Language`;
+            document.querySelectorAll('#langSelector [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
             applyTheme(document.documentElement.dataset.theme);
         }
 
@@ -1159,7 +1494,7 @@
 
         // ---- Display --------------------------------------------------------
         function formatMoment(ms) {
-            const locale = lang === 'en' ? 'en-GB' : 'ar-u-nu-latn';
+            const { locale, comma } = LANGS[lang];
             const d = new Date(ms);
             const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
             const diffDays = Math.round((startOf(d) - startOf(new Date())) / 86400000);
@@ -1167,8 +1502,9 @@
                 : diffDays === 1 ? t('tomorrow')
                 : diffDays === -1 ? t('yesterday')
                 : new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(d);
-            const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
-            return `${day}${lang === 'en' ? ',' : '،'} ${time}`;
+            // Always 23:59 (some locales, such as Indonesian, write 23.59)
+            const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+            return `${day.charAt(0).toLocaleUpperCase(locale)}${day.slice(1)}${comma} ${time}`;
         }
 
         function setClock(ms) {
@@ -1264,7 +1600,7 @@
 
         function notifyUser(title, body) {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
-            const options = { body, icon: 'icon-192.png', lang, dir: lang === 'en' ? 'ltr' : 'rtl', tag: 'mash' };
+            const options = { body, icon: 'icon-192.png', lang, dir: LANGS[lang].rtl ? 'rtl' : 'ltr', tag: 'mash' };
             // Android Chrome forbids `new Notification()`; go through the service worker when possible
             try {
                 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -1432,7 +1768,7 @@
         // Keep several open tabs in sync
         window.addEventListener('storage', (e) => {
             if (e.key === 'mashTheme' && e.newValue) applyTheme(e.newValue);
-            else if (e.key === 'mashLang') { lang = e.newValue === 'en' ? 'en' : 'ar'; applyLang(); render(); }
+            else if (e.key === 'mashLang') { lang = pickLang(e.newValue); applyLang(); render(); }
             else if (e.key && e.key.startsWith('mash')) render();
         });
 
