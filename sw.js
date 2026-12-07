@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mash-tracker-v17';
+const CACHE_NAME = 'mash-tracker-v18';
 const ASSETS = [
   './',
   './index.html',

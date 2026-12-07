@@ -314,6 +314,7 @@
         .details > * { grid-area: 1 / 1; align-self: start; }
         [hidden] { display: none !important; }
         .details > [hidden], .details .rule-note[hidden] { display: block !important; visibility: hidden; }
+        .details .clock-note:not([hidden]) + .rule-note[hidden] { display: none !important; }
         .rows { margin: 0; display: grid; gap: 0.5rem; }
         .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
         .row dt { color: var(--muted); }
@@ -321,6 +322,22 @@
         .row dd.empty { color: var(--muted); font-weight: 400; }
         .rule-note { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--muted); }
         .idle-hint { margin: 0; color: var(--muted); line-height: 1.7; }
+        .edit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin: -0.3rem -0.4rem;
+            padding: 0.3rem 0.4rem;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+        .edit-btn:hover { background: var(--track); }
+        .edit-btn svg { width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+        .clock-note { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--danger); }
 
         .alert {
             margin: 0;
@@ -575,9 +592,10 @@
                 <div class="details">
                     <div id="rows">
                         <dl class="rows">
-                            <div class="row"><dt data-i18n="rowStart">أول مسح</dt><dd id="startText" class="empty"></dd></div>
+                            <div class="row"><dt data-i18n="rowStart">أول مسح</dt><dd><button class="edit-btn" id="editStartBtn" type="button" onclick="openEditStart(this)"><span id="startText"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg></button></dd></div>
                             <div class="row"><dt data-i18n="rowEnd">تنتهي المدة</dt><dd id="endText" class="empty"></dd></div>
                         </dl>
+                        <p class="clock-note" id="clockNote" role="alert" hidden data-i18n="clockNote"></p>
                         <p class="rule-note" id="ruleNote" hidden data-i18n="ruleNote"></p>
                     </div>
                     <p class="idle-hint" id="idleHint" hidden></p>
@@ -739,6 +757,20 @@
         </div>
     </div>
 
+    <!-- تذكير التقويم لم يعد صحيحًا -->
+    <div class="sheet-overlay" id="calendarSheet">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle" aria-describedby="calBody">
+            <h2 id="calTitle" data-i18n="calTitle"></h2>
+            <div class="sheet-body">
+                <p id="calBody" class="intro-text"></p>
+            </div>
+            <div class="sheet-actions">
+                <button class="btn btn-secondary" type="button" onclick="closeSheet('calendarSheet')" data-i18n="gotIt"></button>
+                <button class="btn btn-primary" id="calAddBtn" type="button" onclick="closeSheet('calendarSheet', false); addToCalendar()" data-i18n="calAddNew"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- أول فتح في المتصفح: تعريف قصير واقتراح التثبيت -->
     <div class="sheet-overlay" id="introSheet">
         <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introBody">
@@ -826,7 +858,7 @@
             </div>
             <div class="sheet-actions">
                 <button class="btn btn-secondary" type="button" onclick="closeSheet('customSheet')" data-i18n="cancel"></button>
-                <button class="btn btn-primary" type="button" onclick="setCustomTime()" data-i18n="startTimer"></button>
+                <button class="btn btn-primary" id="customSubmit" type="button" onclick="setCustomTime()" data-i18n="startTimer"></button>
             </div>
         </div>
     </div>
@@ -931,6 +963,15 @@
                 startHadathHint: 'مذهب الحنفية والشافعية والحنابلة (الجمهور)',
                 startWipeTitle: 'من أول مسح',
                 startWipeHint: 'رواية عن الإمام أحمد، ورجّحها النووي وابن عثيمين',
+                calTitle: 'حدّث تذكير التقويم',
+                calChangedBody: 'تغيّر وقت انتهاء المدة. احذف التذكير القديم من تقويمك، ثم أضف التذكير الجديد.',
+                calEndedBody: 'انتهت المدة. احذف تذكيرها من تقويمك حتى لا ينبّهك.',
+                calAddNew: 'إضافة التذكير الجديد',
+                editStart: 'تعديل وقت البداية',
+                editTitle: 'تعديل وقت بداية المدة',
+                save: 'حفظ',
+                saidEdited: 'تم تعديل وقت البداية.',
+                clockNote: 'وقت البداية في المستقبل. تحقّق من ساعة هاتفك، أو اضغط على وقت البداية لتعديله.',
                 langTitle: 'اللغة'
             },
             en: {
@@ -1033,6 +1074,15 @@
                 startHadathHint: 'Hanafi, Shafi’i and Hanbali schools (the majority)',
                 startWipeTitle: 'From the first wipe',
                 startWipeHint: 'A narration from Imam Ahmad, preferred by an-Nawawi and Ibn ’Uthaymin',
+                calTitle: 'Update your calendar reminder',
+                calChangedBody: 'The end of the period has changed. Delete the old reminder from your calendar, then add the new one.',
+                calEndedBody: 'The period has ended. Delete its reminder from your calendar so it doesn’t alert you.',
+                calAddNew: 'Add the new reminder',
+                editStart: 'Change start time',
+                editTitle: 'Change the start time',
+                save: 'Save',
+                saidEdited: 'Start time changed.',
+                clockNote: 'The start time is in the future. Check your phone’s clock, or tap the start time to change it.',
                 langTitle: 'Language'
             },
             fr: {
@@ -1135,6 +1185,15 @@
                 startHadathHint: 'Écoles hanafite, chaféite et hanbalite (la majorité)',
                 startWipeTitle: 'Au premier mash',
                 startWipeHint: 'Une narration de l’imam Ahmad, retenue par an-Nawawi et Ibn ’Uthaymin',
+                calTitle: 'Mettez à jour le rappel du calendrier',
+                calChangedBody: 'La fin de la période a changé. Supprimez l’ancien rappel de votre calendrier, puis ajoutez le nouveau.',
+                calEndedBody: 'La période est terminée. Supprimez son rappel de votre calendrier pour ne pas être prévenu à tort.',
+                calAddNew: 'Ajouter le nouveau rappel',
+                editStart: 'Modifier l’heure de début',
+                editTitle: 'Modifier l’heure de début',
+                save: 'Enregistrer',
+                saidEdited: 'Heure de début modifiée.',
+                clockNote: 'L’heure de début est dans le futur. Vérifiez l’horloge de votre téléphone, ou touchez l’heure de début pour la modifier.',
                 langTitle: 'Langue'
             },
             tr: {
@@ -1237,6 +1296,15 @@
                 startHadathHint: 'Hanefî, Şâfiî ve Hanbelî mezhepleri (cumhur)',
                 startWipeTitle: 'İlk meshten',
                 startWipeHint: 'İmam Ahmed’den bir rivayet; Nevevî ve İbn Useymîn tercih etmiştir',
+                calTitle: 'Takvim hatırlatıcısını güncelleyin',
+                calChangedBody: 'Sürenin bitiş zamanı değişti. Eski hatırlatıcıyı takviminizden silin, sonra yenisini ekleyin.',
+                calEndedBody: 'Süre bitti. Sizi uyarmaması için hatırlatıcısını takviminizden silin.',
+                calAddNew: 'Yeni hatırlatıcıyı ekle',
+                editStart: 'Başlangıç saatini değiştir',
+                editTitle: 'Başlangıç saatini değiştir',
+                save: 'Kaydet',
+                saidEdited: 'Başlangıç saati değiştirildi.',
+                clockNote: 'Başlangıç saati ileride görünüyor. Telefonunuzun saatini kontrol edin veya değiştirmek için başlangıç saatine dokunun.',
                 langTitle: 'Dil'
             },
             ur: {
@@ -1339,6 +1407,15 @@
                 startHadathHint: 'حنفی، شافعی اور حنبلی مذاہب (جمہور)',
                 startWipeTitle: 'پہلے مسح سے',
                 startWipeHint: 'امام احمد سے ایک روایت؛ امام نووی اور ابن عثیمین نے اسے ترجیح دی',
+                calTitle: 'کیلنڈر کی یاد دہانی اپ ڈیٹ کریں',
+                calChangedBody: 'مدت ختم ہونے کا وقت بدل گیا ہے۔ پرانی یاد دہانی کیلنڈر سے حذف کریں، پھر نئی شامل کریں۔',
+                calEndedBody: 'مدت ختم ہو گئی۔ اس کی یاد دہانی کیلنڈر سے حذف کریں تاکہ یہ آپ کو خبردار نہ کرے۔',
+                calAddNew: 'نئی یاد دہانی شامل کریں',
+                editStart: 'آغاز کا وقت بدلیں',
+                editTitle: 'مدت کے آغاز کا وقت بدلیں',
+                save: 'محفوظ کریں',
+                saidEdited: 'آغاز کا وقت بدل دیا گیا۔',
+                clockNote: 'آغاز کا وقت مستقبل میں ہے۔ اپنے فون کی گھڑی چیک کریں، یا آغاز کے وقت پر ٹیپ کر کے اسے بدلیں۔',
                 langTitle: 'زبان'
             },
             id: {
@@ -1441,6 +1518,15 @@
                 startHadathHint: 'Mazhab Hanafi, Syafi’i, dan Hanbali (jumhur)',
                 startWipeTitle: 'Dari usapan pertama',
                 startWipeHint: 'Satu riwayat dari Imam Ahmad; dipilih oleh an-Nawawi dan Ibnu ’Utsaimin',
+                calTitle: 'Perbarui pengingat kalender',
+                calChangedBody: 'Waktu berakhirnya masa telah berubah. Hapus pengingat lama dari kalender Anda, lalu tambahkan yang baru.',
+                calEndedBody: 'Masa telah berakhir. Hapus pengingatnya dari kalender agar Anda tidak diingatkan.',
+                calAddNew: 'Tambahkan pengingat baru',
+                editStart: 'Ubah waktu mulai',
+                editTitle: 'Ubah waktu mulai',
+                save: 'Simpan',
+                saidEdited: 'Waktu mulai diubah.',
+                clockNote: 'Waktu mulai ada di masa depan. Periksa jam ponsel Anda, atau ketuk waktu mulai untuk mengubahnya.',
                 langTitle: 'Bahasa'
             }
         };
@@ -1736,16 +1822,27 @@
             return d.toISOString().slice(0, 16);
         }
 
-        function openCustomTimeModal(opener) {
+        // The same sheet starts a period at a past time, or changes the start
+        // of the running period (editingStart)
+        let editingStart = false;
+
+        function openTimeSheet(opener, editing) {
+            editingStart = editing;
             const input = $('manualTimeInput');
             const now = new Date();
-            input.value = toLocalInputValue(now);
-            input.max = input.value;
-            input.min = toLocalInputValue(new Date(now.getTime() - getDuration()));
+            const duration = editing ? periodDuration() : getDuration();
+            input.value = toLocalInputValue(editing ? new Date(Math.min(getStartTime(), now.getTime())) : now);
+            input.max = toLocalInputValue(now);
+            input.min = toLocalInputValue(new Date(now.getTime() - duration));
             input.removeAttribute('aria-invalid');
             $('timeError').textContent = '';
+            $('customTitle').textContent = t(editing ? 'editTitle' : 'customTitle');
+            $('customSubmit').textContent = t(editing ? 'save' : 'startTimer');
             openSheet('customSheet', opener);
         }
+
+        const openCustomTimeModal = (opener) => openTimeSheet(opener, false);
+        const openEditStart = (opener) => openTimeSheet(opener, true);
 
         function setCustomTime() {
             const input = $('manualTimeInput');
@@ -1758,8 +1855,17 @@
             const selectedTime = new Date(input.value).getTime();
             if (isNaN(selectedTime)) return showError(t('errEmpty'));
             if (selectedTime > Date.now()) return showError(t('errFuture'));
-            if (Date.now() - selectedTime >= getDuration()) return showError(t('errTooOld')(getDuration() / HOUR));
+            const duration = editingStart ? periodDuration() : getDuration();
+            if (Date.now() - selectedTime >= duration) return showError(t('errTooOld')(duration / HOUR));
             closeSheet('customSheet', false);
+            if (editingStart && isRunning()) {
+                localStorage.setItem('mashStartTime', selectedTime);
+                recomputeEnd();
+                render();
+                announce(t('saidEdited'));
+                $('editStartBtn').focus({ preventScroll: true });
+                return;
+            }
             startTimer(selectedTime);
         }
 
@@ -1836,6 +1942,8 @@
                 setRow('endText', formatMoment(Date.now() + getDuration()), true);
                 $('idleHint').textContent = t('idleHint')(getDuration() / HOUR);
                 $('ruleNote').hidden = true;
+                $('clockNote').hidden = true;
+                checkCalendar();
                 return;
             }
 
@@ -1849,7 +1957,11 @@
             setRow('startText', formatMoment(getStartTime()), false);
             setRow('endText', formatMoment(endTime), false);
             $('ruleNote').hidden = !residentRuleApplies();
+            // A start in the future means the phone's clock was wrong or changed
+            $('clockNote').hidden = getStartTime() <= Date.now() + 60000;
+            $('editStartBtn').setAttribute('aria-label', `${t('editStart')}: ${$('startText').textContent}`);
             checkWarning(left);
+            checkCalendar();
 
             if (!interval) interval = setInterval(render, 1000);
         }
@@ -1949,9 +2061,27 @@
             return parts.join('\r\n ');
         }
 
+        // The reminder added to the calendar cannot be changed from here: when the
+        // period ends early or its end moves, ask to delete it (and add a new one)
+        function checkCalendar() {
+            const added = parseInt(localStorage.getItem('mashCalendarEnd'), 10);
+            if (isNaN(added)) return;
+            const end = getEndTime();
+            if (end !== null && Math.abs(end - added) < 60000) return;
+            if (document.querySelector('.sheet-overlay.open')) return; // ask once the current sheet is closed
+            localStorage.removeItem('mashCalendarEnd');
+            if (end === null && added <= Date.now() + 60000) return; // ended on time: the reminder was right
+            const key = end === null ? 'calEndedBody' : 'calChangedBody';
+            $('calBody').dataset.i18n = key;
+            $('calBody').textContent = t(key);
+            $('calAddBtn').hidden = end === null;
+            openSheet('calendarSheet', end === null ? $('startBtn') : $('calendarBtn'));
+        }
+
         function addToCalendar() {
             const end = getEndTime();
             if (end === null) return;
+            localStorage.setItem('mashCalendarEnd', end);
             const lines = [
                 'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mash Timer//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
                 'BEGIN:VEVENT',
